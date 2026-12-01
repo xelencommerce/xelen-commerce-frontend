@@ -51,6 +51,11 @@ it('registers pending, verifies email explicitly, enrolls a real QR contract, an
     fixture.requests.some((item) => item.path === '/auth/verify-email'),
   ).toBe(false);
   await user.click(screen.getByRole('button', { name: 'Verify email' }));
+  await screen.findByRole('heading', { name: 'Email verified' });
+  expect(screen.getByText(/Return to your original browser/)).toBeVisible();
+  await user.click(
+    screen.getByRole('link', { name: 'Continue signup in this tab' }),
+  );
   await screen.findByRole('heading', { name: 'Two-factor authentication' });
   expect(
     screen.getByRole('button', { name: /Connect your phone/ }),

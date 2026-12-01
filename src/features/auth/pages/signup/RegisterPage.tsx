@@ -7,7 +7,6 @@ import { GuestOnly } from '../../components/AuthenticationState';
 import { SignupForm } from '../../components/signup/SignupForm';
 import { useAuth } from '../../hooks/use-auth';
 import { useAuthAction } from '../../hooks/use-auth-action';
-import { authApi } from '../../services/auth-api';
 import { usePageTitle } from '../../hooks/use-page-title';
 import type { SignupValues } from '../../schemas/signup-schemas';
 import '../../styles/signup.css';
@@ -15,10 +14,9 @@ export function RegisterPage() {
   usePageTitle('Sign up');
   const { session, snapshot } = useAuth();
   const navigate = useNavigate();
-  const signup = useAuthAction<SignupValues>(async (values) => {
-    const result = await authApi.register(values);
-    session.setEmail(values.email, result.resendAfter ?? 0);
-  });
+  const signup = useAuthAction<SignupValues>((values) =>
+    session.startRegistration(values),
+  );
   return (
     <GuestOnly>
       <AuthSection

@@ -4,6 +4,7 @@ import { ApiError } from '@/lib/api/api-error';
 import { authApi } from '../services/auth-api';
 import { AuthSession } from './auth-session';
 import { installBrowserLock, fixtureUser } from '@/test/auth-fixtures';
+import { fixtureRegistrationId } from '@/test/auth-fixtures';
 const authenticated = {
   status: 'AUTHENTICATED' as const,
   accessToken: 'private-access',
@@ -27,6 +28,14 @@ function setup() {
     refresh: vi.fn().mockResolvedValue(authenticated),
     logout: vi.fn().mockResolvedValue({ status: 'SIGNED_OUT' as const }),
     login: vi.fn().mockResolvedValue(challenge),
+    register: vi.fn().mockResolvedValue({
+      status: 'REQUEST_ACCEPTED',
+      message: 'Accepted',
+      resendAfter: 45,
+      registrationFlowId: fixtureRegistrationId,
+      expiresIn: 3600,
+    }),
+    claimRegistration: vi.fn().mockResolvedValue(challenge),
     verify: vi.fn().mockResolvedValue({
       ...authenticated,
       recoveryCodes: ['one-time-recovery'],
@@ -36,6 +45,7 @@ function setup() {
 }
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   document.cookie = 'xelen_csrf=; Max-Age=0; path=/';
   installBrowserLock();
 });
@@ -128,5 +138,61 @@ describe('authentication session coordination', () => {
     await session.restore();
     expect(session.getSnapshot().status).toBe('error');
     expect(session.getSnapshot().error?.code).toBe('COORDINATION_UNAVAILABLE');
+  });
+  it('restores only the non-secret registration selector after an anonymous page reload', async () => {
+    const { session, api } = setup();
+    await session.startRegistration({
+      email: 'merchant@example.test',
+      password: 'Private1!',
+      confirmPassword: 'Private1!',
+    });
+    expect(sessionStorage.length).toBe(1);
+    expect(sessionStorage.getItem('xelen.auth.registration-flow')).toBe(
+      fixtureRegistrationId,
+    );
+    expect(JSON.stringify(sessionStorage)).not.toMatch(
+      /Private1|private-challenge|private-access/,
+    );
+    api.refresh.mockRejectedValue(new ApiError('No session', 'http', 401));
+    const refreshed = new AuthSession(new QueryClient(), api);
+    await refreshed.restore();
+    expect(refreshed.getSnapshot().status).toBe('anonymous');
+    expect(refreshed.getSnapshot().registrationId).toBe(fixtureRegistrationId);
+    expect(refreshed.getAccessToken()).toBeUndefined();
+    expect(refreshed.getSnapshot().flow).toBeUndefined();
+    await Promise.all([
+      refreshed.claimRegistration(fixtureRegistrationId),
+      refreshed.claimRegistration(fixtureRegistrationId),
+    ]);
+    expect(api.claimRegistration).toHaveBeenCalledTimes(1);
+    expect(sessionStorage.length).toBe(0);
+    expect(refreshed.getSnapshot().flow?.status).toBe(
+      'MFA_ENROLLMENT_REQUIRED',
+    );
+    expect(JSON.stringify(refreshed.getSnapshot())).not.toContain(
+      'private-challenge',
+    );
+    expect(refreshed.getAccessToken()).toBeUndefined();
+  });
+  it('discards continuation proof after a lost claim response, requiring a new login', async () => {
+    const { session, api } = setup();
+    await session.startRegistration({
+      email: 'merchant@example.test',
+      password: 'Private1!',
+      confirmPassword: 'Private1!',
+    });
+    api.claimRegistration.mockRejectedValueOnce(
+      new ApiError('Connection lost', 'network'),
+    );
+    await expect(
+      session.claimRegistration(fixtureRegistrationId),
+    ).rejects.toBeInstanceOf(ApiError);
+    expect(session.getSnapshot().registrationId).toBeUndefined();
+    expect(session.getSnapshot().flow).toBeUndefined();
+    expect(sessionStorage.length).toBe(0);
+    await expect(
+      session.claimRegistration(fixtureRegistrationId),
+    ).rejects.toBeInstanceOf(ApiError);
+    expect(api.claimRegistration).toHaveBeenCalledTimes(1);
   });
 });

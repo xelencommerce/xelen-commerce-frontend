@@ -471,6 +471,12 @@
   font-size: 14px;
   line-height: 20px;
 }
+.auth-helper-text {
+  color: var(--auth-muted);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
 .auth-centered-link {
   align-self: center;
   text-align: center;

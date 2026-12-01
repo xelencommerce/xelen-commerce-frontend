@@ -11,6 +11,7 @@ import { routeConfig } from '@/app/router/routes';
 import { apiClient } from '@/lib/api/client';
 import type { CurrentUser } from '@/features/auth/types/api';
 export const fixtureToken = 'v'.repeat(43);
+export const fixtureRegistrationId = '4c4f1fc1-f111-4111-8111-123456789abc';
 export const fixtureUser: CurrentUser = {
   id: 'fixture-user',
   email: 'merchant@example.test',
@@ -72,6 +73,8 @@ export function fixtureHttpError(
 export function installAuthFixture(
   options: {
     authenticated?: boolean;
+    registration?: boolean;
+    verificationOnly?: boolean;
     user?: CurrentUser;
     reject?: (
       path: string,
@@ -80,9 +83,13 @@ export function installAuthFixture(
   } = {},
 ) {
   localStorage.clear();
+  sessionStorage.clear();
   document.cookie = 'xelen_csrf=; Max-Age=0; path=/';
   installBrowserLock();
   let authenticated = options.authenticated ?? false;
+  let registered = options.registration ?? false;
+  let verified = false;
+  let claimed = false;
   const requests: {
     path: string;
     body: Record<string, unknown>;
@@ -123,7 +130,39 @@ export function installAuthFixture(
       if (!authenticated)
         throw fixtureHttpError(config, 401, 'AUTHENTICATION_REQUIRED');
       data = options.user ?? fixtureUser;
-    } else if (path === '/auth/login' || path === '/auth/verify-email')
+    } else if (path === '/auth/register') {
+      registered = true;
+      data = {
+        status: 'REQUEST_ACCEPTED',
+        message: 'Request accepted.',
+        resendAfter: 45,
+        registrationFlowId: fixtureRegistrationId,
+        expiresIn: 3600,
+      };
+    } else if (path === `/auth/registration/${fixtureRegistrationId}/status`) {
+      if (!registered)
+        throw fixtureHttpError(config, 401, 'INVALID_REGISTRATION_FLOW');
+      data = {
+        status: claimed ? 'CLAIMED' : verified ? 'VERIFIED' : 'PENDING',
+        expiresIn: 3590,
+        email: 'merchant@example.test',
+      };
+    } else if (
+      path === '/auth/verify-email' &&
+      (registered || options.verificationOnly)
+    ) {
+      verified = true;
+      data = { status: 'EMAIL_VERIFIED' };
+    } else if (
+      path === '/auth/login' ||
+      path === '/auth/verify-email' ||
+      path === `/auth/registration/${fixtureRegistrationId}/claim`
+    ) {
+      if (path.endsWith('/claim')) {
+        if (!registered || !verified || claimed)
+          throw fixtureHttpError(config, 409, 'REGISTRATION_CLAIMED');
+        claimed = true;
+      }
       data = {
         status:
           path === '/auth/login' ? 'MFA_REQUIRED' : 'MFA_ENROLLMENT_REQUIRED',
@@ -135,7 +174,7 @@ export function installAuthFixture(
         ],
         unavailableMethods: [{ method: 'SMS', code: 'SMS_UNAVAILABLE' }],
       };
-    else if (path === '/auth/mfa/totp/setup')
+    } else if (path === '/auth/mfa/totp/setup')
       data = {
         status: 'ENROLLMENT_PENDING',
         otpauthUri: 'otpauth://totp/fixture?secret=JBSWY3DPEHPK3PXP',
@@ -175,10 +214,14 @@ export function installAuthFixture(
   apiClient.defaults.adapter = adapter;
   return {
     requests,
+    completeVerification: () => {
+      verified = true;
+    },
     restore: () => {
       if (original) apiClient.defaults.adapter = original;
       else delete apiClient.defaults.adapter;
       localStorage.clear();
+      sessionStorage.clear();
       document.cookie = 'xelen_csrf=; Max-Age=0; path=/';
     },
   };

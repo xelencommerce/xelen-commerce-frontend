@@ -21,6 +21,24 @@ export const challengeSchema = z.object({
     .optional(),
 });
 export type Challenge = z.infer<typeof challengeSchema>;
+export const registrationSchema = acceptedSchema.extend({
+  registrationFlowId: z.uuid(),
+  expiresIn: z.number().nonnegative(),
+});
+export const registrationStatusSchema = z.object({
+  status: z.enum(['PENDING', 'VERIFIED', 'CLAIMED', 'EXPIRED']),
+  expiresIn: z.number().nonnegative(),
+  email: z.string().optional(),
+  resendAfter: z.number().nonnegative().optional(),
+});
+export const emailVerifiedSchema = z.union([
+  z.object({ status: z.literal('EMAIL_VERIFIED') }),
+  challengeSchema,
+]);
+export const registrationClaimSchema = z.union([
+  challengeSchema,
+  z.object({ status: z.literal('SIGN_IN_REQUIRED') }),
+]);
 export const factorResponseSchema = z.object({
   status: z.enum(['CODE_REQUIRED', 'CODE_SENT']),
   method: factorSchema,
@@ -67,4 +85,6 @@ export const statusSchema = z.object({
 export const authKeys = {
   all: ['auth'] as const,
   me: (generation: number) => ['auth', 'me', generation] as const,
+  registration: (id: string | undefined) =>
+    ['auth', 'registration', id] as const,
 };

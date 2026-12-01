@@ -4,6 +4,8 @@ import type { AuthenticationTransport } from '@/lib/api/client';
 import { authApi } from '../services/auth-api';
 import type { Challenge, CurrentUser, Enrollment, Factor } from '../types/api';
 import type { LoginValues } from '../schemas/auth-schemas';
+import type { SignupValues } from '../schemas/signup-schemas';
+import { readRegistrationId, saveRegistrationId } from './registration-storage';
 const logoutKey = 'xelen.auth.logout-pending';
 export interface FlowView {
   status: Challenge['status'];
@@ -25,6 +27,7 @@ export interface SessionView {
   logoutPending?: boolean;
   error?: ApiError | undefined;
   activeTenant?: string | undefined;
+  registrationId?: string | undefined;
 }
 export class AuthSession implements AuthenticationTransport {
   private token: string | undefined;
@@ -37,6 +40,7 @@ export class AuthSession implements AuthenticationTransport {
   private refreshPromise: Promise<void> | undefined;
   private restorePromise: Promise<void> | undefined;
   private setupPromise: Promise<void> | undefined;
+  private claimPromise: Promise<'MFA' | 'SIGN_IN_REQUIRED'> | undefined;
   private channel: BroadcastChannel | undefined;
   private revoking = false;
   private flowVersion = 0;
@@ -50,6 +54,7 @@ export class AuthSession implements AuthenticationTransport {
     resendAt: 0,
     hasEnrollment: false,
     hasRecoveryCodes: false,
+    registrationId: readRegistrationId(),
   };
   constructor(
     private readonly queries: QueryClient,
@@ -97,7 +102,10 @@ export class AuthSession implements AuthenticationTransport {
     }
     this.update({ logoutPending: value });
   }
-  private broadcast(event: 'logout' | 'session-changed') {
+  private broadcast(
+    event:
+      'logout' | 'session-changed' | 'email-verified' | 'registration-changed',
+  ) {
     this.channel?.postMessage({ event, sender: this.sender });
   }
   connect() {
@@ -120,6 +128,13 @@ export class AuthSession implements AuthenticationTransport {
             .catch(() => undefined)
             .then(() => this.restore());
       }
+      if (
+        value.event === 'email-verified' ||
+        value.event === 'registration-changed'
+      )
+        void this.queries.invalidateQueries({
+          queryKey: ['auth', 'registration'],
+        });
     };
     const channel = this.channel;
     const storage = (event: StorageEvent) => {
@@ -146,7 +161,11 @@ export class AuthSession implements AuthenticationTransport {
       work,
     );
   }
-  private clear() {
+  private clear(preserveRegistration = false) {
+    const registrationId = preserveRegistration
+      ? this.view.registrationId
+      : undefined;
+    if (!preserveRegistration) saveRegistrationId();
     this.token = undefined;
     this.csrf = undefined;
     this.expiresAt = 0;
@@ -170,6 +189,7 @@ export class AuthSession implements AuthenticationTransport {
       hasEnrollment: false,
       hasRecoveryCodes: false,
       logoutPending: this.pendingLogout(),
+      registrationId,
     };
     this.listeners.forEach((listener) => listener());
   }
@@ -192,6 +212,76 @@ export class AuthSession implements AuthenticationTransport {
   }
   setEmail(email: string, resendAfter = 0) {
     this.update({ email, resendAt: Date.now() + resendAfter * 1000 });
+  }
+  private async cookieOperation<T>(work: () => Promise<T>) {
+    return this.locked(async () => {
+      await this.ensureCsrf();
+      return work();
+    });
+  }
+  clearRegistration(expectedId?: string) {
+    if (expectedId && this.view.registrationId !== expectedId) return;
+    saveRegistrationId();
+    this.update({ registrationId: undefined });
+    this.queries.removeQueries({ queryKey: ['auth', 'registration'] });
+  }
+  async startRegistration(values: SignupValues) {
+    const generation = this.generation();
+    await this.cookieOperation(async () => {
+      const result = await this.api.register(values);
+      if (generation !== this.generation()) return;
+      this.clearFlow();
+      saveRegistrationId(result.registrationFlowId);
+      this.update({ registrationId: result.registrationFlowId });
+      this.setEmail(values.email, result.resendAfter ?? 0);
+      this.broadcast('registration-changed');
+    });
+  }
+  async resendEmail(email: string) {
+    const generation = this.generation();
+    await this.cookieOperation(async () => {
+      const result = await this.api.resendEmail(
+        email,
+        this.view.registrationId,
+      );
+      if (generation !== this.generation()) return;
+      this.setEmail(email, result.resendAfter ?? 0);
+    });
+  }
+  claimRegistration(id: string) {
+    if (this.claimPromise) return this.claimPromise;
+    const generation = this.generation();
+    this.claimPromise = this.cookieOperation(async () => {
+      if (generation !== this.generation() || this.view.registrationId !== id)
+        throw new ApiError(
+          'Restart by signing in.',
+          'http',
+          401,
+          'INVALID_REGISTRATION_FLOW',
+        );
+      const result = await this.api.claimRegistration(id);
+      if (generation !== this.generation() || this.view.registrationId !== id)
+        throw new ApiError(
+          'Restart by signing in.',
+          'http',
+          401,
+          'INVALID_REGISTRATION_FLOW',
+        );
+      this.clearRegistration(id);
+      if (result.status === 'SIGN_IN_REQUIRED')
+        return 'SIGN_IN_REQUIRED' as const;
+      this.setChallenge(result);
+      return 'MFA' as const;
+    })
+      .catch((error: unknown) => {
+        // The server may have consumed the claim even if its response was lost.
+        this.clearRegistration(id);
+        throw error;
+      })
+      .finally(() => {
+        this.claimPromise = undefined;
+      });
+    return this.claimPromise;
   }
   private setChallenge(challenge: Challenge) {
     this.challenge = challenge;
@@ -239,8 +329,11 @@ export class AuthSession implements AuthenticationTransport {
     const version = this.flowVersion;
     const generation = this.generation();
     const result = await this.api.verifyEmail(token);
-    if (generation === this.generation() && version === this.flowVersion)
-      this.setChallenge(result);
+    if (generation !== this.generation() || version !== this.flowVersion)
+      return undefined;
+    if (result.status === 'EMAIL_VERIFIED') this.broadcast('email-verified');
+    else this.setChallenge(result);
+    return result.status;
   }
   async selectMethod(method: Factor, phone?: string) {
     if (!this.view.flow?.availableMethods.includes(method))
@@ -361,13 +454,14 @@ export class AuthSession implements AuthenticationTransport {
       this.token = result.accessToken;
       this.csrf = result.csrfToken;
       this.expiresAt = Date.now() + result.expiresIn * 1000;
+      this.clearRegistration();
       this.update({ status: 'ready', error: undefined });
     })
       .catch((error: unknown) => {
         if (generation === this.generation()) {
           const value = toApiError(error);
           if (value.status === 401 || value.status === 403) {
-            this.clear();
+            this.clear(!wasAuthenticated);
             if (wasAuthenticated)
               this.update({
                 error: new ApiError(

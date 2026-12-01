@@ -65,6 +65,14 @@ const messages: Record<string, string> = {
     'Unable to sign in. Check your details and ensure your email is verified.',
   INVALID_CHALLENGE:
     'The code or link is invalid, expired, or already used. Try again or restart this step.',
+  INVALID_REGISTRATION_FLOW:
+    'This signup belongs to another or expired browser flow. Sign in or start signup again.',
+  REGISTRATION_EXPIRED:
+    'This signup continuation has expired. Sign in to continue.',
+  REGISTRATION_CLAIMED:
+    'This signup continuation was already used. Sign in to continue.',
+  REGISTRATION_NOT_READY:
+    'Email verification is still pending. Check your email to continue.',
   EMAIL_UNAVAILABLE: 'Email delivery is unavailable. Please try again later.',
   SMS_UNAVAILABLE:
     'SMS is currently unavailable. Choose an available authenticator method.',

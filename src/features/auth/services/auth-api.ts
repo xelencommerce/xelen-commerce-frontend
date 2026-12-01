@@ -8,6 +8,10 @@ import {
   factorResponseSchema,
   statusSchema,
   userSchema,
+  registrationSchema,
+  registrationStatusSchema,
+  emailVerifiedSchema,
+  registrationClaimSchema,
 } from '../types/api';
 import type { Factor } from '../types/api';
 import type { LoginValues, ResetPasswordValues } from '../schemas/auth-schemas';
@@ -25,14 +29,39 @@ const post = <T>(
   );
 export const authApi = {
   register: (data: SignupValues) =>
-    post('register', data, (value) => acceptedSchema.parse(value)),
+    post('register', data, (value) => registrationSchema.parse(value)),
   login: (data: LoginValues) =>
     post('login', data, (value) => challengeSchema.parse(value)),
   verifyEmail: (token: string) =>
-    post('verify-email', { token }, (value) => challengeSchema.parse(value)),
-  resendEmail: (email: string) =>
-    post('verify-email/resend', { email }, (value) =>
-      acceptedSchema.parse(value),
+    post('verify-email', { token }, (value) =>
+      emailVerifiedSchema.parse(value),
+    ),
+  registrationStatus: (id: string, signal?: AbortSignal) =>
+    apiData(
+      apiClient,
+      {
+        method: 'GET',
+        url: `/auth/registration/${encodeURIComponent(id)}/status`,
+        ...(signal ? { signal } : {}),
+      },
+      (value) => registrationStatusSchema.parse(value),
+    ),
+  claimRegistration: (id: string) =>
+    post(`registration/${encodeURIComponent(id)}/claim`, {}, (value) =>
+      registrationClaimSchema.parse(value),
+    ),
+  resendEmail: (email: string, registrationFlowId?: string) =>
+    post(
+      'verify-email/resend',
+      { email, ...(registrationFlowId ? { registrationFlowId } : {}) },
+      (value) =>
+        acceptedSchema
+          .extend({
+            registrationFlowId:
+              registrationSchema.shape.registrationFlowId.optional(),
+            expiresIn: registrationSchema.shape.expiresIn.optional(),
+          })
+          .parse(value),
     ),
   forgotPassword: (email: string) =>
     post('forgot-password', { email }, (value) => acceptedSchema.parse(value)),

@@ -1,6 +1,14 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+test.beforeEach(async ({ request }) => {
+  // Maintenance route exists only in the guarded loopback xelen_test fixture server.
+  const response = await request.post(
+    'http://127.0.0.1:4010/api/v1/__test/reset-limits',
+    { data: {} },
+  );
+  expect(response.ok()).toBe(true);
+});
 function totp(secret: string, offset = 0) {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
   const bits = [...secret.replace(/=+$/, '').toUpperCase()]
@@ -62,6 +70,10 @@ test('complete auth contracts, restoration, multi-tab rotation, revocation, and 
   ).toBeVisible();
   await expect(page).toHaveURL('/verify-email');
   await page.getByRole('button', { name: 'Verify email', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Email verified', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Continue signup in this tab' }).click();
   await expect(
     page.getByRole('button', { name: /Connect your phone/ }),
   ).toBeDisabled();
@@ -259,3 +271,145 @@ test('preserves auth typography and fits desktop, tablet, narrow and short viewp
     });
   }
 });
+
+for (const separateDevice of [false, true]) {
+  test(`continues signup in its original tab after ${separateDevice ? 'a separate mobile browser verifies while offline' : 'another tab verifies'}`, async ({
+    page,
+    context,
+    browser,
+  }, info) => {
+    const email = `handoff-${randomUUID()}@example.test`;
+    const password = 'Handoff1!' + randomUUID();
+    let claims = 0;
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.name));
+    page.on('request', (request) => {
+      if (/\/auth\/registration\/[^/]+\/claim$/.test(request.url())) claims++;
+    });
+    await page.goto('/register');
+    await page.getByLabel('Email', { exact: true }).fill(email);
+    await page.getByLabel('Create password', { exact: true }).fill(password);
+    await page.getByLabel('Confirm password', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Sign up', exact: true }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Check your email', exact: true }),
+    ).toBeVisible();
+    const id = await page.evaluate(() =>
+      sessionStorage.getItem('xelen.auth.registration-flow'),
+    );
+    expect(id).toMatch(/^[0-9a-f-]{36}$/i);
+    const signupCookie = (await context.cookies()).find(
+      (cookie) => cookie.name === 'xelen_registration',
+    );
+    expect(signupCookie?.httpOnly).toBe(true);
+    expect(signupCookie?.sameSite).toBe('Lax');
+    await page.reload();
+    await expect(
+      page.getByText(/This tab will continue automatically/),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() =>
+        sessionStorage.getItem('xelen.auth.registration-flow'),
+      ),
+    ).toBe(id);
+    const illustration = page.getByRole('img', {
+      name: 'An envelope with a confirmation letter',
+    });
+    await expect(illustration).toBeVisible();
+    expect(
+      await illustration.evaluate(
+        (element) =>
+          (element as HTMLImageElement).complete &&
+          (element as HTMLImageElement).naturalWidth > 0,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: `test-results/signup-waiting-${info.project.name}-${separateDevice ? 'mobile-verification' : 'same-browser'}.png`,
+      fullPage: true,
+    });
+    const token = await inboxToken(page, email, 'verify-email');
+    const remoteContext = separateDevice
+      ? await browser.newContext({
+          viewport: { width: 393, height: 851 },
+          isMobile: true,
+          hasTouch: true,
+        })
+      : context;
+    const verification = await remoteContext.newPage();
+    if (separateDevice) await context.setOffline(true);
+    await verification.goto(
+      new URL('/verify-email#token=' + token, page.url()).href,
+    );
+    await verification
+      .getByRole('button', { name: 'Verify email', exact: true })
+      .click();
+    await expect(
+      verification.getByRole('heading', {
+        name: 'Email verified',
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      verification.getByText(/Return to your original browser/),
+    ).toBeVisible();
+    await expect(verification).toHaveURL(/\/verify-email$/);
+    expect(
+      (await remoteContext.cookies()).some((cookie) =>
+        cookie.name.includes('refresh'),
+      ),
+    ).toBe(false);
+    await verification.screenshot({
+      path: `test-results/signup-verified-${info.project.name}-${separateDevice ? 'mobile-verification' : 'same-browser'}.png`,
+      fullPage: true,
+    });
+    if (separateDevice) {
+      await expect(
+        page.getByRole('heading', { name: 'Check your email', exact: true }),
+      ).toBeVisible();
+      await page.route('**/auth/registration/*/status', (route) =>
+        route.abort('internetdisconnected'),
+      );
+      await context.setOffline(false);
+      // Refresh after verification without allowing an earlier claim; status remains server-backed.
+      await page.reload();
+      await expect(
+        page.getByRole('heading', { name: 'Check your email', exact: true }),
+      ).toBeVisible();
+      await page.unroute('**/auth/registration/*/status');
+    }
+    await page.bringToFront();
+    await expect(
+      page.getByRole('heading', {
+        name: 'Two-factor authentication',
+        exact: true,
+      }),
+    ).toBeVisible({ timeout: 12000 });
+    expect(claims).toBe(1);
+    expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+    expect(
+      (await context.cookies()).some(
+        (cookie) =>
+          cookie.name.includes('refresh') ||
+          cookie.name.includes('registration'),
+      ),
+    ).toBe(false);
+    await expect(
+      verification.getByRole('heading', {
+        name: 'Email verified',
+        exact: true,
+      }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: `test-results/signup-continued-${info.project.name}-${separateDevice ? 'mobile-verification' : 'same-browser'}.png`,
+      fullPage: true,
+    });
+    // MFA material remains memory-only, so a reload cannot silently restore it.
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { name: 'Restart verification', exact: true }),
+    ).toBeVisible();
+    expect(errors).toEqual([]);
+    await verification.close();
+    if (separateDevice) await remoteContext.close();
+  });
+}

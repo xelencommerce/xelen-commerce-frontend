@@ -121,4 +121,56 @@ describe('same-origin auth proxy', () => {
     expect(await response.text()).not.toContain('private server detail');
     expect(upstream.mock.calls[0]?.[1]?.redirect).toBe('manual');
   });
+  it('allows only the two UUID registration routes and forwards the restricted signup cookie', async () => {
+    const id = '4c4f1fc1-f111-4111-8111-123456789abc';
+    const upstream = vi.fn<typeof fetch>().mockImplementation(() =>
+      Promise.resolve(
+        new Response('{"success":true,"data":{}}', {
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    );
+    for (const [method, tail] of [
+      ['GET', 'status'],
+      ['POST', 'claim'],
+    ] as const) {
+      const response = await proxyAuthentication(
+        new Request(
+          `https://app.example.test/api/v1/auth/registration/${id}/${tail}`,
+          {
+            method,
+            headers: {
+              'Content-Type': 'application/json',
+              Cookie: '__Host-xelen_registration=fixture; unrelated=private',
+              'X-CSRF-Token': 'signed-fixture',
+              Origin: 'https://app.example.test',
+            },
+            ...(method === 'POST' ? { body: '{}' } : {}),
+          },
+        ),
+        settings,
+        upstream,
+      );
+      expect(response.status).toBe(200);
+      const sent = new Headers(upstream.mock.calls.at(-1)?.[1]?.headers);
+      expect(sent.get('cookie')).toBe('__Host-xelen_registration=fixture');
+      expect(sent.get('x-csrf-token')).toBe('signed-fixture');
+    }
+    for (const path of [`${id}/status`, 'not-a-uuid/claim', `${id}/delete`]) {
+      const result = await proxyAuthentication(
+        new Request(
+          `https://app.example.test/api/v1/auth/registration/${path}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}',
+          },
+        ),
+        settings,
+        upstream,
+      );
+      expect(result.status).toBe(404);
+    }
+    expect(upstream).toHaveBeenCalledTimes(2);
+  });
 });

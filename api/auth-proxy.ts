@@ -53,7 +53,15 @@ export async function proxyAuthentication(
       : request.method === 'POST'
         ? postPaths
         : undefined;
-  if (!allowed?.has(path))
+  const registrationPath =
+    /^auth\/registration\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/(status|claim)$/i.exec(
+      path,
+    );
+  const registrationAllowed =
+    registrationPath &&
+    ((request.method === 'GET' && registrationPath[1] === 'status') ||
+      (request.method === 'POST' && registrationPath[1] === 'claim'));
+  if (!allowed?.has(path) && !registrationAllowed)
     return failure(
       404,
       'NOT_FOUND',
@@ -110,7 +118,7 @@ export async function proxyAuthentication(
     .get('cookie')
     ?.split(';')
     .filter((cookie) =>
-      /^(?:__Host-)?xelen_(?:refresh|csrf)=/.test(cookie.trim()),
+      /^(?:__Host-)?xelen_(?:refresh|csrf|registration)=/.test(cookie.trim()),
     )
     .join(';');
   if (cookies) headers.set('cookie', cookies);

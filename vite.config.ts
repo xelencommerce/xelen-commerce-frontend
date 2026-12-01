@@ -12,8 +12,8 @@ export default defineConfig(({ mode }) => {
     },
   };
   return {
-    server: { proxy },
-    preview: { proxy },
+    server: { proxy, port: 5173, strictPort: true },
+    preview: { proxy, port: 4173, strictPort: true },
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

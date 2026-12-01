@@ -21,6 +21,7 @@ import {
 import { useLinkToken } from '../hooks/use-link-token';
 import { useDeadline } from '../hooks/use-deadline';
 import { usePageTitle } from '../hooks/use-page-title';
+import { useRegistrationContinuation } from '../hooks/use-registration-continuation';
 export function ForgotPasswordPage() {
   usePageTitle('Reset your password');
   const { session } = useAuth();
@@ -82,6 +83,7 @@ export function EmailConfirmationPage({
 }) {
   usePageTitle('Check your email');
   const { session, snapshot } = useAuth();
+  const continuation = useRegistrationContinuation(registration);
   const form = useForm<ForgotPasswordValues>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { email: snapshot.email },
@@ -89,16 +91,19 @@ export function EmailConfirmationPage({
   const resendDeadline = useDeadline(snapshot.resendAt);
   const [accepted, setAccepted] = useState(Boolean(snapshot.email));
   const resend = useAuthAction<ForgotPasswordValues>(async ({ email }) => {
-    const result = await (registration
-      ? authApi.resendEmail(email)
-      : authApi.forgotPassword(email));
-    session.setEmail(email, result.resendAfter ?? 0);
+    if (registration) await session.resendEmail(email);
+    else {
+      const result = await authApi.forgotPassword(email);
+      session.setEmail(email, result.resendAfter ?? 0);
+    }
     setAccepted(true);
   });
   const resendAction = async () => {
-    const valid = await form.trigger();
-    if (!valid) return 0;
-    const success = await resend.run(form.getValues());
+    const values = snapshot.email
+      ? { email: snapshot.email }
+      : form.getValues();
+    if (!snapshot.email && !(await form.trigger())) return 0;
+    const success = await resend.run(values);
     return success
       ? Math.max(
           0,
@@ -111,15 +116,16 @@ export function EmailConfirmationPage({
       <AuthSection
         title="Check your email"
         subtitle={
-          accepted
+          continuation.terminal ??
+          (accepted || snapshot.email
             ? `If eligible, ${snapshot.email || 'your email address'} will receive ${registration ? 'a verification' : 'a password reset'} link. Open it to continue.`
-            : `Request ${registration ? 'an email verification' : 'a password reset'} link to continue.`
+            : `Request ${registration ? 'an email verification' : 'a password reset'} link to continue.`)
         }
         backTo={registration ? routes.register : routes.forgotPassword}
         feedback={
-          resend.error ? (
+          resend.error || continuation.error ? (
             <AuthFeedback tone="error">
-              {authErrorMessage(resend.error)}
+              {authErrorMessage(resend.error ?? continuation.error)}
             </AuthFeedback>
           ) : accepted ? (
             <AuthFeedback>
@@ -135,6 +141,17 @@ export function EmailConfirmationPage({
           height={240}
           alt="An envelope with a confirmation letter"
         />
+        {continuation.monitoring && (
+          <p className="auth-helper-text">
+            Verify the email on any device. This tab will continue
+            automatically.
+          </p>
+        )}
+        {continuation.terminal && (
+          <Link to={routes.login} className="auth-link auth-centered-link">
+            Continue to login
+          </Link>
+        )}
         <form
           className="auth-form"
           noValidate
@@ -157,7 +174,11 @@ export function EmailConfirmationPage({
               key={snapshot.resendAt}
               label="Resend link"
               initialSeconds={resendDeadline.seconds}
-              disabled={resend.pending}
+              disabled={
+                resend.pending ||
+                continuation.pending ||
+                Boolean(continuation.terminal)
+              }
               onResend={resendAction}
             />
           </div>
@@ -174,14 +195,22 @@ function VerifyEmailScreen({ token }: { token: string }) {
   usePageTitle('Verify your email');
   const { session, snapshot, user } = useAuth();
   const navigate = useNavigate();
-  const verify = useAuthAction<void>(() => session.verifyEmail(token));
+  const [verified, setVerified] = useState(false);
+  const verify = useAuthAction<void>(async () => {
+    const result = await session.verifyEmail(token);
+    if (result === 'EMAIL_VERIFIED') setVerified(true);
+    else if (result)
+      await navigate(routes.signupVerification, { replace: true });
+  });
   return (
     <AuthSection
-      title="Verify your email"
+      title={verified ? 'Email verified' : 'Verify your email'}
       subtitle={
-        token
-          ? 'Confirm your email address to continue to secure two-factor setup.'
-          : 'Open your verification email or request another link.'
+        verified
+          ? 'Email verified. Return to your original browser. It will continue automatically.'
+          : token
+            ? 'Confirm your email address to continue to secure two-factor setup.'
+            : 'Open your verification email or request another link.'
       }
       feedback={
         verify.error && (
@@ -196,26 +225,38 @@ function VerifyEmailScreen({ token }: { token: string }) {
           <p>Sign out before continuing with this verification link.</p>
           <SessionControls />
         </>
+      ) : verified ? (
+        snapshot.registrationId ? (
+          <Link
+            to={routes.registrationEmail}
+            className="auth-link auth-centered-link"
+          >
+            Continue signup in this tab
+          </Link>
+        ) : (
+          <Link to={routes.login} className="auth-link auth-centered-link">
+            Continue to login
+          </Link>
+        )
       ) : token ? (
         <AuthButton
           loading={verify.pending}
           disabled={snapshot.status === 'restoring'}
           onClick={() => {
-            void verify.run().then((success) => {
-              if (success)
-                void navigate(routes.signupVerification, { replace: true });
-            });
+            void verify.run();
           }}
         >
           Verify email
         </AuthButton>
       ) : null}
-      <Link
-        to={routes.registrationEmail}
-        className="auth-link auth-centered-link"
-      >
-        Request verification email
-      </Link>
+      {!verified && (
+        <Link
+          to={routes.registrationEmail}
+          className="auth-link auth-centered-link"
+        >
+          Request verification email
+        </Link>
+      )}
     </AuthSection>
   );
 }
