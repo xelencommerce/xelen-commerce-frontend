@@ -1,5 +1,4 @@
-import { WorkspaceLayout } from './WorkspaceLayout';
-
-export function AdminLayout() {
-  return <WorkspaceLayout area="Super Admin" />;
+import { WorkspaceLayout, type WorkspaceLayoutProps } from './WorkspaceLayout';
+export function AdminLayout(props: Omit<WorkspaceLayoutProps, 'area'>) {
+  return <WorkspaceLayout area="Super Admin" {...props} />;
 }

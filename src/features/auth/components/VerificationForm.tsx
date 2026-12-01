@@ -11,8 +11,12 @@ export function VerificationForm({
   errorMessage,
   onComplete,
   previewMessage,
+  onVerify,
+  pending = false,
 }: {
-  errorMessage?: string;
+  errorMessage?: string | undefined;
+  onVerify?: (code: string) => Promise<void>;
+  pending?: boolean;
   onComplete?: () => void;
   previewMessage?: string;
 }) {
@@ -23,21 +27,27 @@ export function VerificationForm({
   });
   return (
     <>
-      <AuthFeedback tone={errorMessage ? 'error' : 'preview'}>
-        {errorMessage ??
-          previewMessage ??
-          (submitted
-            ? 'Preview complete. Your code was not verified and you are not signed in.'
-            : 'Frontend preview. Use example digits only; no code is verified.')}
-      </AuthFeedback>
+      {(!onVerify || errorMessage) && (
+        <AuthFeedback tone={errorMessage ? 'error' : 'preview'}>
+          {errorMessage ??
+            previewMessage ??
+            (submitted
+              ? 'Preview complete. Your code was not verified and you are not signed in.'
+              : 'Frontend preview. Use example digits only; no code is verified.')}
+        </AuthFeedback>
+      )}
       <form
         className="auth-form"
         noValidate
         onSubmit={(event) => {
-          void handleSubmit(() => {
-            reset();
-            if (onComplete) onComplete();
-            else setSubmitted(true);
+          void handleSubmit(async ({ code }) => {
+            try {
+              if (onVerify) await onVerify(code);
+              else if (onComplete) onComplete();
+              else setSubmitted(true);
+            } finally {
+              reset();
+            }
           })(event);
         }}
       >
@@ -46,6 +56,7 @@ export function VerificationForm({
           control={control}
           render={({ field, fieldState }) => (
             <OtpInput
+              disabled={pending}
               value={field.value}
               onChange={field.onChange}
               onBlur={field.onBlur}
@@ -55,7 +66,9 @@ export function VerificationForm({
             />
           )}
         />
-        <AuthButton type="submit">Verify</AuthButton>
+        <AuthButton type="submit" loading={pending}>
+          Verify
+        </AuthButton>
       </form>
     </>
   );

@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { routes } from '@/constants/routes';
+import { useAuth } from '../hooks/use-auth';
+import { PendingLogoutNotice } from './AuthenticationState';
 import { AuthVisualPanel } from './marketing/AuthVisualPanel';
 import type { AuthFlowContext } from '../types/auth';
 import '../styles/auth.css';
 
 export function AuthShell() {
+  const { session } = useAuth();
+  useEffect(() => session.retainFlow(), [session]);
   const [email, setEmail] = useState('');
   const location = useLocation();
   const previousPath = useRef(location.pathname);
@@ -40,6 +44,7 @@ export function AuthShell() {
           tabIndex={-1}
           aria-label="Authentication"
         >
+          <PendingLogoutNotice />
           <Outlet context={{ email, setEmail } satisfies AuthFlowContext} />
         </main>
         <footer className="auth-footer">

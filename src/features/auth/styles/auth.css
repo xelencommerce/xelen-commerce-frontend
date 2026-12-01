@@ -880,3 +880,55 @@
     position: static;
   }
 }
+
+/* Live authentication states reuse the approved auth geometry. */
+.auth-method {
+  text-align: left;
+  width: 100%;
+}
+.auth-method:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.auth-enrollment-qr {
+  display: grid;
+  place-items: center;
+  min-height: 328px;
+  background: #f7f8f9;
+  border-radius: 12px;
+}
+.auth-enrollment-qr img {
+  width: 256px;
+  height: 256px;
+  max-width: 100%;
+  object-fit: contain;
+}
+.auth-button-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.auth-secret-key {
+  overflow-wrap: anywhere;
+  font-family: 'Geist Mono', monospace;
+  text-align: center;
+}
+.auth-recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-block: 24px;
+}
+.auth-recovery-codes code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  padding: 8px;
+  border: 1px solid var(--auth-border, #d0d0d0);
+  border-radius: 8px;
+}
+@media (max-width: 420px) {
+  .auth-recovery-codes {
+    grid-template-columns: 1fr;
+  }
+}

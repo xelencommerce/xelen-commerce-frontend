@@ -12,3 +12,8 @@ coverage/
 # Keep project documentation on this machine.
 README.md
 .design-cache/
+
+# Local browser verification artifacts
+playwright-report/
+test-results/
+.local/

@@ -92,3 +92,56 @@ describe('API client', () => {
     await expect(request).rejects.toMatchObject({ kind: 'network' });
   });
 });
+
+it('does not retain password-bearing Axios configuration in normalized errors', async () => {
+  const client = createApiClient('/api/v1');
+  client.defaults.adapter = (config) =>
+    Promise.reject(
+      new AxiosError(
+        'password: secret',
+        'ERR_BAD_RESPONSE',
+        config,
+        undefined,
+        {
+          config,
+          status: 400,
+          statusText: 'Bad request',
+          headers: { 'Retry-After': '9' },
+          data: {
+            success: false,
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: 'Invalid data.',
+              fields: { email: ['Please check this field.'] },
+            },
+            requestId: 'safe-id',
+          },
+        },
+      ),
+    );
+  try {
+    await client.post('/auth/login', {
+      email: 'test@example.test',
+      password: 'secret',
+    });
+    throw new Error('Expected rejection');
+  } catch (error) {
+    expect(error).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      requestId: 'safe-id',
+      retryAfter: 9,
+    });
+    expect(error).not.toHaveProperty('cause');
+    expect(error).not.toHaveProperty('config');
+    expect(JSON.stringify(error)).not.toContain('secret');
+  }
+});
+it('blocks requests outside the configured API destination before attaching credentials', async () => {
+  const client = createApiClient('/api/v1');
+  const adapter = successfulAdapter();
+  client.defaults.adapter = adapter;
+  await expect(
+    client.get('https://attacker.example.test/steal', { authRequired: true }),
+  ).rejects.toMatchObject({ kind: 'configuration' });
+  expect(adapter).not.toHaveBeenCalled();
+});

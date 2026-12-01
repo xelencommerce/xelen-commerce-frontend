@@ -8,6 +8,7 @@ export interface OtpInputProps {
   inputRef?: (input: HTMLInputElement | null) => void;
   error?: string | undefined;
   invalid?: boolean;
+  disabled?: boolean;
 }
 
 export function OtpInput({
@@ -17,6 +18,7 @@ export function OtpInput({
   inputRef,
   error,
   invalid = false,
+  disabled = false,
 }: OtpInputProps) {
   const descriptionId = useId();
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
@@ -75,6 +77,7 @@ export function OtpInput({
               if (index === 0) inputRef?.(input);
             }}
             type="text"
+            disabled={disabled}
             inputMode="numeric"
             autoComplete={index === 0 ? 'one-time-code' : 'off'}
             maxLength={6}

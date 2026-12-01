@@ -1,17 +1,21 @@
+import { useState } from 'react';
 import { Clock3 } from 'lucide-react';
 import { useResendCooldown } from '../hooks/use-resend-cooldown';
 
 interface ResendControlProps {
   label: string;
   initialSeconds: number;
-  onResend: () => void;
+  onResend: () => void | number | Promise<void | number>;
+  disabled?: boolean;
 }
 
 export function ResendControl({
   label,
   initialSeconds,
   onResend,
+  disabled = false,
 }: ResendControlProps) {
+  const [pending, setPending] = useState(false);
   const { seconds, restart } = useResendCooldown(initialSeconds);
   const time = `00:${String(seconds).padStart(2, '0')}`;
 
@@ -19,10 +23,16 @@ export function ResendControl({
     <div className="auth-resend">
       <button
         type="button"
-        disabled={seconds > 0}
+        disabled={seconds > 0 || pending || disabled}
         onClick={() => {
-          restart();
-          onResend();
+          const result = onResend();
+          if (result instanceof Promise) {
+            setPending(true);
+            void result
+              .then((value) => restart(value ?? 45))
+              .catch(() => undefined)
+              .finally(() => setPending(false));
+          } else restart(result ?? 45);
         }}
       >
         {label}

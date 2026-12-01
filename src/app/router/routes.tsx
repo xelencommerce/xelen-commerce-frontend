@@ -1,14 +1,30 @@
-import { Navigate } from 'react-router';
-import type { RouteObject } from 'react-router';
+import { Navigate, type RouteObject } from 'react-router';
 import { Loader } from '@/components/feedback/Loader';
-import { AdminLayout } from '@/components/layout/AdminLayout';
-import { MerchantLayout } from '@/components/layout/MerchantLayout';
 import { routes } from '@/constants/routes';
 import { NotFoundPage } from './NotFoundPage';
 import { RootLayout } from './RootLayout';
 import { RouteErrorPage } from './RouteErrorPage';
-
-// Export configuration separately so tests can use the same routes with memory history.
+import { ProtectedWorkspace } from './ProtectedWorkspace';
+const authPage =
+  (
+    key:
+      | 'AuthShell'
+      | 'LoginPage'
+      | 'ForgotPasswordPage'
+      | 'ResetPasswordPage'
+      | 'VerificationMethodPage'
+      | 'SmsVerificationPage'
+      | 'AuthenticatorVerificationPage'
+      | 'AuthenticatorSetupPage'
+      | 'CheckEmailPage'
+      | 'RegistrationEmailPage'
+      | 'VerifyEmailPage'
+      | 'RecoveryVerificationPage'
+      | 'RecoveryCodesPage'
+      | 'AuthCompletionPage'
+      | 'AccessDeniedPage',
+  ) =>
+  async () => ({ Component: (await import('@/features/auth'))[key] });
 export const routeConfig: RouteObject[] = [
   {
     Component: RootLayout,
@@ -17,136 +33,66 @@ export const routeConfig: RouteObject[] = [
     children: [
       { index: true, element: <Navigate to={routes.login} replace /> },
       {
-        lazy: async () => ({
-          Component: (await import('@/features/auth')).AuthShell,
-        }),
+        lazy: authPage('AuthShell'),
         children: [
+          { path: routes.login, lazy: authPage('LoginPage') },
           {
             path: routes.register,
             lazy: async () => ({
-              Component: (await import('@/features/auth/signup')).SignupLayout,
+              Component: (await import('@/features/auth/signup')).RegisterPage,
             }),
-            children: [
-              {
-                index: true,
-                lazy: async () => ({
-                  Component: (await import('@/features/auth/signup'))
-                    .RegisterPage,
-                }),
-              },
-              {
-                path: routes.signupVerification,
-                lazy: async () => ({
-                  Component: (await import('@/features/auth/signup'))
-                    .SignupVerificationPage,
-                }),
-              },
-              {
-                path: routes.signupPhone,
-                lazy: async () => ({
-                  Component: (await import('@/features/auth/signup'))
-                    .SignupPhonePage,
-                }),
-              },
-              {
-                path: routes.signupSms,
-                lazy: async () => ({
-                  Component: (await import('@/features/auth/signup'))
-                    .SignupSmsPage,
-                }),
-              },
-              {
-                path: routes.signupAuthenticator,
-                lazy: async () => ({
-                  Component: (await import('@/features/auth/signup'))
-                    .SignupAuthenticatorPage,
-                }),
-              },
-              {
-                path: routes.signupAuthenticatorCode,
-                lazy: async () => ({
-                  Component: (await import('@/features/auth/signup'))
-                    .SignupAuthenticatorCodePage,
-                }),
-              },
-              {
-                path: routes.signupBusiness,
-                lazy: async () => ({
-                  Component: (await import('@/features/auth/signup'))
-                    .SignupBusinessPage,
-                }),
-              },
-              {
-                path: routes.signupIndustry,
-                lazy: async () => ({
-                  Component: (await import('@/features/auth/signup'))
-                    .SignupIndustryPage,
-                }),
-              },
-              {
-                path: routes.signupDocuments,
-                lazy: async () => ({
-                  Component: (await import('@/features/auth/signup'))
-                    .SignupDocumentsPage,
-                }),
-              },
-              {
-                path: routes.signupSubmitted,
-                lazy: async () => ({
-                  Component: (await import('@/features/auth/signup'))
-                    .SignupSubmittedPage,
-                }),
-              },
-            ],
           },
           {
-            path: routes.login,
-            lazy: async () => ({
-              Component: (await import('@/features/auth')).LoginPage,
-            }),
+            path: routes.registrationEmail,
+            lazy: authPage('RegistrationEmailPage'),
           },
+          { path: routes.verifyEmail, lazy: authPage('VerifyEmailPage') },
           {
             path: routes.verification,
+            lazy: authPage('VerificationMethodPage'),
+          },
+          {
+            path: routes.signupVerification,
+            lazy: authPage('VerificationMethodPage'),
+          },
+          {
+            path: routes.signupPhone,
             lazy: async () => ({
-              Component: (await import('@/features/auth'))
-                .VerificationMethodPage,
+              Component: (await import('@/features/auth/signup'))
+                .PhoneEnrollmentPage,
             }),
           },
           {
             path: routes.smsVerification,
-            lazy: async () => ({
-              Component: (await import('@/features/auth')).SmsVerificationPage,
-            }),
+            lazy: authPage('SmsVerificationPage'),
+          },
+          { path: routes.signupSms, lazy: authPage('SmsVerificationPage') },
+          {
+            path: routes.signupAuthenticator,
+            lazy: authPage('AuthenticatorSetupPage'),
           },
           {
             path: routes.authenticatorVerification,
-            lazy: async () => ({
-              Component: (await import('@/features/auth'))
-                .AuthenticatorVerificationPage,
-            }),
+            lazy: authPage('AuthenticatorVerificationPage'),
           },
           {
-            path: routes.forgotPassword,
-            lazy: async () => ({
-              Component: (await import('@/features/auth')).ForgotPasswordPage,
-            }),
+            path: routes.signupAuthenticatorCode,
+            lazy: authPage('AuthenticatorVerificationPage'),
           },
           {
-            path: routes.checkEmail,
-            lazy: async () => ({
-              Component: (await import('@/features/auth')).CheckEmailPage,
-            }),
+            path: routes.recoveryVerification,
+            lazy: authPage('RecoveryVerificationPage'),
           },
-          {
-            path: routes.resetPassword,
-            lazy: async () => ({
-              Component: (await import('@/features/auth')).ResetPasswordPage,
-            }),
-          },
+          { path: routes.recoveryCodes, lazy: authPage('RecoveryCodesPage') },
+          { path: routes.authComplete, lazy: authPage('AuthCompletionPage') },
+          { path: routes.authAccessDenied, lazy: authPage('AccessDeniedPage') },
+          { path: routes.forgotPassword, lazy: authPage('ForgotPasswordPage') },
+          { path: routes.checkEmail, lazy: authPage('CheckEmailPage') },
+          { path: routes.resetPassword, lazy: authPage('ResetPasswordPage') },
         ],
       },
       {
-        Component: AdminLayout,
+        element: <ProtectedWorkspace area="admin" />,
         children: [
           {
             path: routes.admin,
@@ -154,10 +100,14 @@ export const routeConfig: RouteObject[] = [
               Component: (await import('@/features/admin')).AdminPage,
             }),
           },
+          {
+            path: '/admin/master-dashboard',
+            element: <Navigate to={routes.admin} replace />,
+          },
         ],
       },
       {
-        Component: MerchantLayout,
+        element: <ProtectedWorkspace area="merchant" />,
         children: [
           {
             path: routes.merchant,
@@ -175,6 +125,48 @@ export const routeConfig: RouteObject[] = [
                 Component: (await import('@/features/admin/preview'))
                   .MasterDashboardPreviewPage,
               }),
+            },
+            {
+              path: '/__preview/auth',
+              lazy: authPage('AuthShell'),
+              children: [
+                {
+                  lazy: async () => ({
+                    Component: (await import('@/features/auth/preview'))
+                      .SignupLayout,
+                  }),
+                  children: [
+                    {
+                      path: routes.signupBusiness,
+                      lazy: async () => ({
+                        Component: (await import('@/features/auth/preview'))
+                          .SignupBusinessPage,
+                      }),
+                    },
+                    {
+                      path: routes.signupIndustry,
+                      lazy: async () => ({
+                        Component: (await import('@/features/auth/preview'))
+                          .SignupIndustryPage,
+                      }),
+                    },
+                    {
+                      path: routes.signupDocuments,
+                      lazy: async () => ({
+                        Component: (await import('@/features/auth/preview'))
+                          .SignupDocumentsPage,
+                      }),
+                    },
+                    {
+                      path: routes.signupSubmitted,
+                      lazy: async () => ({
+                        Component: (await import('@/features/auth/preview'))
+                          .SignupSubmittedPage,
+                      }),
+                    },
+                  ],
+                },
+              ],
             },
           ]
         : []),

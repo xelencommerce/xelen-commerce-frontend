@@ -10,9 +10,15 @@ import type { SignupValues } from '../../schemas/signup-schemas';
 export function SignupForm({
   email = '',
   onContinue,
+  onSubmitCredentials,
+  pending = false,
+  fieldErrors,
 }: {
   email?: string;
-  onContinue: (email: string) => void;
+  onContinue?: (email: string) => void;
+  onSubmitCredentials?: (values: SignupValues) => Promise<void>;
+  pending?: boolean;
+  fieldErrors?: Record<string, string[]> | undefined;
 }) {
   const requirementsId = useId();
   const {
@@ -31,42 +37,54 @@ export function SignupForm({
       className="auth-form"
       noValidate
       onSubmit={(event) => {
-        void handleSubmit((values) => {
-          reset({ email: values.email, password: '', confirmPassword: '' });
-          onContinue(values.email);
+        void handleSubmit(async (values) => {
+          try {
+            if (onSubmitCredentials) await onSubmitCredentials(values);
+            else onContinue?.(values.email);
+          } finally {
+            reset({ email: values.email, password: '', confirmPassword: '' });
+          }
         })(event);
       }}
     >
       <div className="auth-fields">
         <AuthField
           label="Email"
+          disabled={pending}
           autoComplete="email"
           placeholder="Enter your email"
           {...register('email')}
-          error={errors.email?.message}
+          error={errors.email?.message ?? fieldErrors?.email?.[0]}
         />
         <div>
           <AuthField
             label="Create password"
             kind="password"
+            disabled={pending}
             autoComplete="new-password"
             placeholder="Create a password"
             aria-describedby={requirementsId}
             {...register('password')}
-            invalid={Boolean(errors.password)}
+            invalid={Boolean(errors.password || fieldErrors?.password)}
+            error={errors.password?.message ?? fieldErrors?.password?.[0]}
           />
           <PasswordRequirements id={requirementsId} password={password} />
         </div>
         <AuthField
           label="Confirm password"
           kind="password"
+          disabled={pending}
           autoComplete="new-password"
           placeholder="Confirm your password"
           {...register('confirmPassword')}
-          error={errors.confirmPassword?.message}
+          error={
+            errors.confirmPassword?.message ?? fieldErrors?.confirmPassword?.[0]
+          }
         />
       </div>
-      <AuthButton type="submit">Sign up</AuthButton>
+      <AuthButton type="submit" loading={pending}>
+        Sign up
+      </AuthButton>
     </form>
   );
 }

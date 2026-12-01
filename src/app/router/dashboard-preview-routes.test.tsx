@@ -12,6 +12,10 @@ describe('development-only dashboard routing', () => {
         '/__preview/super-admin/master-dashboard',
       );
       expect(matches?.at(-1)?.route.path).toBe('*');
+      expect(
+        matchRoutes(routeConfig, '/__preview/auth/business')?.at(-1)?.route
+          .path,
+      ).toBe('*');
     } finally {
       vi.unstubAllEnvs();
       vi.resetModules();

@@ -1,136 +1,108 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, expect, it, vi } from 'vitest';
-import { routeConfig } from './routes';
-
-const routers: ReturnType<typeof createMemoryRouter>[] = [];
-async function renderRoute(path: string) {
-  const router = createMemoryRouter(routeConfig, { initialEntries: [path] });
-  routers.push(router);
-  render(<RouterProvider router={router} />);
-  await act(async () => {
-    if (router.state.initialized) return;
-    await new Promise<void>((resolve) => {
-      const unsubscribe = router.subscribe((state) => {
-        if (state.initialized) {
-          unsubscribe();
-          resolve();
-        }
-      });
-    });
-  });
-  return router;
-}
+import { afterEach, expect, it } from 'vitest';
+import { installAuthFixture, mountAuthRoute } from '@/test/auth-fixtures';
+const cleanup: (() => void)[] = [];
 afterEach(() => {
-  routers.splice(0).forEach((router) => router.dispose());
+  cleanup
+    .splice(0)
+    .reverse()
+    .forEach((fn) => fn());
 });
-
-it('walks login, MFA, and recovery without network requests or credential persistence', async () => {
-  const user = userEvent.setup();
-  const fetchSpy = vi
-    .spyOn(globalThis, 'fetch')
-    .mockRejectedValue(new Error('Unexpected auth request'));
-  const xhrSpy = vi.spyOn(XMLHttpRequest.prototype, 'open');
-  const storageSpy = vi.spyOn(Storage.prototype, 'setItem');
-  const router = await renderRoute('/login');
+function setup(
+  path: string,
+  options?: Parameters<typeof installAuthFixture>[0],
+) {
+  const fixture = installAuthFixture(options);
+  const mounted = mountAuthRoute(path);
+  cleanup.push(fixture.restore, () => {
+    mounted.unmount();
+    mounted.router.dispose();
+  });
+  return { ...fixture, ...mounted, user: userEvent.setup() };
+}
+it('requires real password and MFA responses before entering a protected merchant route', async () => {
+  const { user, router, requests } = setup('/login');
   await screen.findByRole('heading', { name: 'Welcome back' });
-  await user.type(screen.getByLabelText('Email'), 'olaf@apexretail.com');
+  await user.type(screen.getByLabelText('Email'), 'merchant@example.test');
   await user.type(
     screen.getByLabelText('Password', { exact: true }),
     'Example1!',
   );
   await user.click(screen.getByRole('button', { name: 'Log in' }));
   await screen.findByRole('heading', { name: 'Two-factor authentication' });
-  expect(router.state.location.pathname).toBe('/login/verify');
+  expect(requests.some((item) => item.path === '/auth/me')).toBe(false);
+  expect(
+    screen.getByRole('button', { name: /Send a code to your phone/ }),
+  ).toBeDisabled();
   await user.click(
-    screen.getByRole('link', { name: /Send a code to your phone/ }),
+    screen.getByRole('button', { name: /Use your authenticator app/ }),
   );
-  await screen.findByRole('heading', { name: 'Enter your code' });
-  await user.click(screen.getByRole('textbox', { name: 'Digit 1 of 6' }));
+  await screen.findByRole('group', { name: '6-digit verification code' });
+  await user.click(screen.getByLabelText('Digit 1 of 6'));
   await user.paste('123456');
   await user.click(screen.getByRole('button', { name: 'Verify' }));
-  expect(await screen.findByRole('status')).toHaveTextContent(
-    'you are not signed in',
-  );
-  expect(router.state.location.pathname).toBe('/login/verify/sms');
-  await user.click(screen.getByRole('link', { name: 'Go back' }));
-  await screen.findByRole('heading', { name: 'Two-factor authentication' });
-  await user.click(
-    screen.getByRole('link', { name: /Use your authenticator app/ }),
-  );
-  await screen.findByRole('heading', { name: 'Enter your code' });
-  await user.click(screen.getByRole('link', { name: 'Having troubles?' }));
-  await screen.findByRole('heading', { name: 'Two-factor authentication' });
-  await user.click(screen.getByRole('link', { name: 'Go back' }));
+  await screen.findByRole('heading', { name: 'Merchant' });
+  expect(router.state.location.pathname).toBe('/merchant');
+  expect(
+    requests.some((item) => item.path === '/auth/me' && item.protected),
+  ).toBe(true);
+  await user.click(screen.getByRole('button', { name: 'Log out' }));
   await screen.findByRole('heading', { name: 'Welcome back' });
+  await waitFor(() =>
+    expect(requests.some((item) => item.path === '/auth/logout')).toBe(true),
+  );
+  expect(localStorage.getItem('accessToken')).toBeNull();
+  expect(sessionStorage.length).toBe(0);
+});
+it('shows invalid credentials without refreshing or exposing account status', async () => {
+  const { user, requests } = setup('/login', {
+    reject: (path) =>
+      path === '/auth/login'
+        ? { status: 401, code: 'INVALID_CREDENTIALS' }
+        : undefined,
+  });
+  await screen.findByRole('heading', { name: 'Welcome back' });
+  const before = requests.filter(
+    (item) => item.path === '/auth/refresh',
+  ).length;
+  await user.type(screen.getByLabelText('Email'), 'merchant@example.test');
+  await user.type(screen.getByLabelText('Password', { exact: true }), 'wrong');
+  await user.click(screen.getByRole('button', { name: 'Log in' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Unable to sign in',
+  );
+  expect(requests.filter((item) => item.path === '/auth/refresh')).toHaveLength(
+    before,
+  );
   expect(screen.getByLabelText('Password', { exact: true })).toHaveValue('');
-  await user.click(screen.getByRole('link', { name: 'Forgot password?' }));
+});
+it('uses recovery request/reset contracts and removes sensitive URL tokens', async () => {
+  const { user, router, requests } = setup('/forgot-password');
   await screen.findByRole('heading', { name: 'Reset your password' });
-  await user.type(screen.getByLabelText('Email'), 'olaf@apexretail.com');
+  await user.type(screen.getByLabelText('Email'), 'merchant@example.test');
   await user.click(screen.getByRole('button', { name: 'Send reset link' }));
   await screen.findByRole('heading', { name: 'Check your email' });
-  expect(
-    screen.getByText(/We sent a password reset link to olaf@apexretail.com/),
-  ).toBeVisible();
-  expect(screen.getByRole('status')).toHaveTextContent('No email was sent');
-  await user.click(screen.getByRole('button', { name: 'Resend link' }));
   expect(screen.getByRole('status')).toHaveTextContent(
-    'No reset link was resent',
+    'delivery is not yet confirmed',
   );
-  await user.click(
-    screen.getByRole('link', { name: 'Preview password reset' }),
-  );
+  expect(screen.queryByText('Preview password reset')).not.toBeInTheDocument();
+  await act(() => router.navigate('/reset-password#token=' + 'r'.repeat(43)));
   await screen.findByRole('heading', { name: 'Create new password' });
+  await waitFor(() => expect(router.state.location.hash).toBe(''));
   await user.type(
     screen.getByLabelText('Password', { exact: true }),
-    'Example1!',
+    'Changed1!',
   );
   await user.type(
     screen.getByLabelText('Confirm password', { exact: true }),
-    'Example1!',
+    'Changed1!',
   );
   await user.click(screen.getByRole('button', { name: 'Reset password' }));
   expect(await screen.findByRole('status')).toHaveTextContent(
-    'Your password has not been changed',
+    'password has been changed',
   );
-  expect(screen.getByLabelText('Password', { exact: true })).toHaveValue('');
   expect(
-    screen.getByLabelText('Confirm password', { exact: true }),
-  ).toHaveValue('');
-  expect(fetchSpy).not.toHaveBeenCalled();
-  expect(xhrSpy).not.toHaveBeenCalled();
-  expect(storageSpy).not.toHaveBeenCalled();
-});
-
-it('uses generic wording on a direct confirmation-page visit', async () => {
-  await renderRoute('/forgot-password/check-email');
-  await screen.findByRole('heading', { name: 'Check your email' });
-  expect(screen.getByText(/reset link to your email address/)).toBeVisible();
-});
-
-it('validates password requirements and matching confirmation before completing a preview', async () => {
-  const user = userEvent.setup();
-  await renderRoute('/reset-password');
-  await screen.findByRole('heading', { name: 'Create new password' });
-  await user.type(screen.getByLabelText('Password', { exact: true }), 'weak');
-  await user.type(
-    screen.getByLabelText('Confirm password', { exact: true }),
-    'different',
-  );
-  await user.click(screen.getByRole('button', { name: 'Reset password' }));
-  expect(
-    await screen.findByText('Meet all four password requirements.'),
-  ).toBeVisible();
-  expect(screen.getByText('Passwords must match.')).toBeVisible();
-  expect(screen.getByRole('status')).not.toHaveTextContent('Preview complete');
-  await user.clear(screen.getByLabelText('Password', { exact: true }));
-  await user.type(
-    screen.getByLabelText('Password', { exact: true }),
-    'Example1!',
-  );
-  const requirements = screen.getByRole('list', {
-    name: 'Password requirements',
-  });
-  expect(requirements.querySelectorAll('[data-met="true"]')).toHaveLength(4);
+    requests.find((item) => item.path === '/auth/reset-password')?.body.token,
+  ).toHaveLength(43);
 });

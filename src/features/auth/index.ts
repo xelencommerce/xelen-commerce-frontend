@@ -1,10 +1,26 @@
 export { LoginPage } from './pages/LoginPage';
 export { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 export { AuthShell } from './components/AuthShell';
-export { VerificationMethodPage } from './pages/VerificationMethodPage';
 export {
+  VerificationMethodPage,
   SmsVerificationPage,
   AuthenticatorVerificationPage,
-} from './pages/VerificationCodePage';
-export { CheckEmailPage } from './pages/CheckEmailPage';
+  AuthenticatorSetupPage,
+  RecoveryVerificationPage,
+  RecoveryCodesPage,
+} from './pages/MfaPages';
+export {
+  CheckEmailPage,
+  RegistrationEmailPage,
+  VerifyEmailPage,
+} from './pages/EmailPages';
 export { ResetPasswordPage } from './pages/ResetPasswordPage';
+export {
+  AuthCompletionPage,
+  RequireRole,
+  SessionControls,
+  AccessDeniedPage,
+} from './components/AuthenticationState';
+export { useAuth } from './hooks/use-auth';
+
+export type { CurrentUser } from './types/api';

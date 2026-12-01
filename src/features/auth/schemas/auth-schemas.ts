@@ -4,11 +4,16 @@ export const emailSchema = z
   .string()
   .trim()
   .min(1, 'Enter your email address.')
-  .email('Enter a valid email address.');
+  .email('Enter a valid email address.')
+  .max(254, 'Use at most 254 characters.')
+  .toLowerCase();
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, 'Enter your password.'),
+  password: z
+    .string()
+    .min(1, 'Enter your password.')
+    .max(128, 'Use at most 128 characters.'),
   remember: z.boolean(),
 });
 
@@ -18,7 +23,7 @@ export const verificationSchema = z.object({
 });
 
 export const passwordRequirements = [
-  { label: '8+ characters', test: (value: string) => value.length >= 8 },
+  { label: '8+ characters', test: (value: string) => [...value].length >= 8 },
   { label: 'One uppercase', test: (value: string) => /[A-Z]/.test(value) },
   { label: 'One number', test: (value: string) => /[0-9]/.test(value) },
   {
@@ -29,6 +34,7 @@ export const passwordRequirements = [
 
 export const newPasswordSchema = z
   .string()
+  .max(128, 'Use at most 128 characters.')
   .refine(
     (value) =>
       passwordRequirements.every((requirement) => requirement.test(value)),
@@ -38,7 +44,10 @@ export const newPasswordSchema = z
 export const resetPasswordSchema = z
   .object({
     password: newPasswordSchema,
-    confirmPassword: z.string().min(1, 'Confirm your password.'),
+    confirmPassword: z
+      .string()
+      .min(1, 'Confirm your password.')
+      .max(128, 'Use at most 128 characters.'),
   })
   .refine((value) => value.password === value.confirmPassword, {
     path: ['confirmPassword'],

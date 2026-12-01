@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { Button } from '@/components/ui/Button';
@@ -6,17 +6,16 @@ import { routes } from '@/constants/routes';
 import { useUiStore } from '@/store/ui-store';
 import { cn } from '@/utils/cn';
 
-const links = [
-  { to: routes.admin, label: 'Super Admin' },
-  { to: routes.merchant, label: 'Merchant' },
-  { to: routes.login, label: 'Login' },
-];
-
+export interface WorkspaceLayoutProps {
+  area: 'Super Admin' | 'Merchant';
+  navigation?: { to: string; label: string }[];
+  actions?: ReactNode;
+}
 export function WorkspaceLayout({
   area,
-}: {
-  area: 'Super Admin' | 'Merchant';
-}) {
+  navigation = [],
+  actions,
+}: WorkspaceLayoutProps) {
   const navigationId = useId();
   const open = useUiStore((state) => state.mobileNavigationOpen);
   const setOpen = useUiStore((state) => state.setMobileNavigationOpen);
@@ -49,7 +48,7 @@ export function WorkspaceLayout({
             className={cn('w-full md:block md:w-auto', !open && 'hidden')}
           >
             <ul className="flex flex-col gap-2 md:flex-row md:gap-4">
-              {links.map(({ to, label }) => (
+              {navigation.map(({ to, label }) => (
                 <li key={to}>
                   <NavLink
                     to={to}
@@ -62,6 +61,7 @@ export function WorkspaceLayout({
               ))}
             </ul>
           </nav>
+          {actions}
         </div>
       </header>
       <main

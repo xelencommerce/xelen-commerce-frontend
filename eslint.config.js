@@ -93,7 +93,14 @@ const importBoundaries = {
 };
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'node_modules']),
+  globalIgnores([
+    'dist',
+    'coverage',
+    'node_modules',
+    '.local',
+    'test-results',
+    'playwright-report',
+  ]),
   {
     files: ['**/*.js'],
     extends: [js.configs.recommended],
