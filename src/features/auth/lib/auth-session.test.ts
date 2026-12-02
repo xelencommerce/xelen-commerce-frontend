@@ -112,7 +112,8 @@ describe('authentication session coordination', () => {
     expect(queries.getQueryCache().getAll()).toHaveLength(0);
   });
   it('requires MFA completion and clears one-time recovery material after acknowledgment', async () => {
-    const { session } = setup();
+    const { session, api } = setup();
+    api.refresh.mockRejectedValueOnce(new ApiError('No session', 'http', 401));
     await session.login({
       email: 'test@example.test',
       password: 'Example1!',
@@ -141,6 +142,7 @@ describe('authentication session coordination', () => {
   });
   it('restores only the non-secret registration selector after an anonymous page reload', async () => {
     const { session, api } = setup();
+    api.refresh.mockRejectedValueOnce(new ApiError('No session', 'http', 401));
     await session.startRegistration({
       email: 'merchant@example.test',
       password: 'Private1!',
@@ -176,6 +178,7 @@ describe('authentication session coordination', () => {
   });
   it('discards continuation proof after a lost claim response, requiring a new login', async () => {
     const { session, api } = setup();
+    api.refresh.mockRejectedValueOnce(new ApiError('No session', 'http', 401));
     await session.startRegistration({
       email: 'merchant@example.test',
       password: 'Private1!',

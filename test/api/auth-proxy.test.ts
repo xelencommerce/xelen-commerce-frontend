@@ -8,6 +8,81 @@ const settings = {
   VERCEL: '1',
 };
 describe('same-origin auth proxy', () => {
+  it('forwards approved dashboard parameters and scoped profile PATCH without opening other business routes', async () => {
+    const upstream = vi
+      .fn<typeof fetch>()
+      .mockImplementation(() =>
+        Promise.resolve(Response.json({ success: true, data: {} })),
+      );
+    const result = await proxyAuthentication(
+      new Request(
+        'https://app.example.test/api/auth-proxy?path=super-admin/dashboard/merchant-activity&period=monthly&page=2&pageSize=10&status=DEMO_SEEDED',
+      ),
+      settings,
+      upstream,
+    );
+    expect(result.status).toBe(200);
+    const url = upstream.mock.calls[0]![0] as URL;
+    expect(url.searchParams.get('period')).toBe('monthly');
+    expect(url.searchParams.get('page')).toBe('2');
+    expect(url.searchParams.has('path')).toBe(false);
+    const profile =
+      'merchants/4c4f1fc1-f111-4111-8111-123456789abc/business-profile';
+    const patched = await proxyAuthentication(
+      new Request('https://app.example.test/api/v1/' + profile, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://app.example.test',
+          Authorization: 'Bearer fixture',
+          Cookie: '__Host-xelen_csrf=fixture',
+          'X-CSRF-Token': 'fixture',
+        },
+        body: '{"businessName":"Fixture","industry":"Other","otherIndustry":"Services"}',
+      }),
+      settings,
+      upstream,
+    );
+    expect(patched.status).toBe(200);
+    expect(upstream.mock.calls[1]?.[1]?.method).toBe('PATCH');
+    expect(
+      new Headers(upstream.mock.calls[1]?.[1]?.headers).get('authorization'),
+    ).toBe('Bearer fixture');
+    expect(
+      (
+        await proxyAuthentication(
+          new Request(
+            'https://app.example.test/api/v1/super-admin/dashboard/overview?unexpected=1',
+          ),
+          settings,
+          upstream,
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await proxyAuthentication(
+          new Request('https://app.example.test/api/v1/' + profile, {
+            method: 'DELETE',
+          }),
+          settings,
+          upstream,
+        )
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await proxyAuthentication(
+          new Request(
+            'https://app.example.test/api/v1/merchants/not-a-uuid/business-profile',
+          ),
+          settings,
+          upstream,
+        )
+      ).status,
+    ).toBe(404);
+    expect(upstream).toHaveBeenCalledTimes(2);
+  });
   it('preserves credential transport and separate Set-Cookie values without exposing server secrets', async () => {
     const headers = new Headers({
       'content-type': 'application/json',
@@ -82,9 +157,7 @@ describe('same-origin auth proxy', () => {
     expect(
       (
         await proxyAuthentication(
-          new Request(
-            'https://app.example.test/api/v1/super-admin/dashboard/overview',
-          ),
+          new Request('https://app.example.test/api/v1/super-admin/merchants'),
           settings,
           upstream,
         )

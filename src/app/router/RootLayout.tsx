@@ -1,5 +1,5 @@
 import { Outlet, useNavigation } from 'react-router';
-import { Loader } from '@/components/feedback/Loader';
+import { BlockingActivity } from '@/components/feedback/BlockingActivity';
 
 export function RootLayout() {
   const navigation = useNavigation();
@@ -11,7 +11,9 @@ export function RootLayout() {
       >
         Skip to content
       </a>
-      {navigation.state !== 'idle' && <Loader label="Loading page…" />}
+      {navigation.state !== 'idle' && (
+        <BlockingActivity label="Opening page…" />
+      )}
       <Outlet />
     </>
   );

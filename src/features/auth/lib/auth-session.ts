@@ -59,6 +59,7 @@ export class AuthSession implements AuthenticationTransport {
   constructor(
     private readonly queries: QueryClient,
     private readonly api = authApi,
+    private readonly preloadWorkspaces: () => void = () => undefined,
   ) {}
   getSnapshot = () => this.view;
   subscribe = (listener: () => void) => {
@@ -226,8 +227,16 @@ export class AuthSession implements AuthenticationTransport {
     this.queries.removeQueries({ queryKey: ['auth', 'registration'] });
   }
   async startRegistration(values: SignupValues) {
+    await this.ensureAnonymous();
     const generation = this.generation();
     await this.cookieOperation(async () => {
+      if (generation !== this.generation() || this.view.status !== 'anonymous')
+        throw new ApiError(
+          'Your session changed. Try again.',
+          'http',
+          409,
+          'SESSION_EXISTS',
+        );
       const result = await this.api.register(values);
       if (generation !== this.generation()) return;
       this.clearFlow();
@@ -284,6 +293,7 @@ export class AuthSession implements AuthenticationTransport {
     return this.claimPromise;
   }
   private setChallenge(challenge: Challenge) {
+    this.preloadWorkspaces();
     this.challenge = challenge;
     this.enrollment = undefined;
     this.update({
@@ -313,6 +323,7 @@ export class AuthSession implements AuthenticationTransport {
     return this.challenge.challengeToken;
   }
   async login(values: LoginValues) {
+    await this.ensureAnonymous();
     const version = this.flowVersion;
     const generation = this.generation();
     const result = await this.api.login(values);
@@ -493,6 +504,23 @@ export class AuthSession implements AuthenticationTransport {
         this.restorePromise = undefined;
       });
     return this.restorePromise;
+  }
+  /** Public forms can render immediately; credential submissions still wait for verified session state. */
+  private async ensureAnonymous() {
+    if (this.view.status === 'restoring')
+      await (this.restorePromise ?? this.restore());
+    if (this.view.status === 'error')
+      throw (
+        this.view.error ??
+        new ApiError('Session restoration failed. Try again.', 'network')
+      );
+    if (this.view.status !== 'anonymous')
+      throw new ApiError(
+        'You are already signed in.',
+        'http',
+        409,
+        'SESSION_EXISTS',
+      );
   }
   private clearProtectedData() {
     const protectedQuery = (query: {

@@ -1,0 +1,125 @@
+.app-content {
+  min-height: 100dvh;
+}
+.app-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: app-spin 0.8s linear infinite;
+}
+@keyframes app-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.app-loading-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(248 250 252 / 58%);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+.app-loading-dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 360px;
+  text-align: center;
+  color: #111;
+  outline: none;
+}
+.app-loading-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 8px;
+}
+.app-loading-mark .app-spinner {
+  position: absolute;
+  inset: 0;
+  width: 88px;
+  height: 88px;
+  border: 3px solid #dfe4e8;
+  border-top-color: #111;
+}
+.app-loading-mark > span:last-child {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: #111;
+  color: white;
+  font-size: 26px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgb(17 17 17 / 10%);
+}
+.app-loading-dialog p {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 28px;
+}
+.app-loading-caption {
+  font-size: 14px;
+  line-height: 20px;
+  color: #6b6b6b;
+}
+.workspace-skeleton {
+  min-height: 100dvh;
+  padding: 32px;
+  background: linear-gradient(130deg, #eef2fa, #edf6f0);
+}
+.workspace-skeleton-brand {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: white;
+  background: #111;
+  font-weight: 600;
+}
+.workspace-skeleton-bar {
+  max-width: 280px;
+  height: 32px;
+  margin: 64px 0 24px;
+  border-radius: 8px;
+  background: #e1e6e7;
+}
+.workspace-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1200px;
+}
+.workspace-skeleton-grid > div {
+  height: 150px;
+  border: 1px solid #e4e8e7;
+  border-radius: 16px;
+  background: white;
+}
+@media (max-width: 640px) {
+  .workspace-skeleton {
+    padding: 24px;
+  }
+  .workspace-skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-spinner {
+    animation: none;
+  }
+}

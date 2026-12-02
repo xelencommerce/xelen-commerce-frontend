@@ -1,4 +1,4 @@
-import { AdminLayout } from '@/components/layout/AdminLayout';
+import { Outlet } from 'react-router';
 import { MerchantLayout } from '@/components/layout/MerchantLayout';
 import { RequireRole, SessionControls, useAuth } from '@/features/auth/session';
 import { routes } from '@/constants/routes';
@@ -12,7 +12,13 @@ export function ProtectedWorkspace({ area }: { area: 'admin' | 'merchant' }) {
       ? [{ to: routes.merchant, label: 'Merchant' }]
       : []),
   ];
-  const Layout = area === 'admin' ? AdminLayout : MerchantLayout;
+  if (area === 'admin')
+    return (
+      <RequireRole area="admin">
+        <Outlet />
+      </RequireRole>
+    );
+  const Layout = MerchantLayout;
   return (
     <RequireRole area={area}>
       <Layout navigation={navigation} actions={<SessionControls />} />

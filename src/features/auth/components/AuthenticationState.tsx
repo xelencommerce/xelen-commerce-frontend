@@ -1,7 +1,10 @@
 import { Link, Navigate } from 'react-router';
 import type { PropsWithChildren } from 'react';
 import { routes } from '@/constants/routes';
-import { Loader } from '@/components/feedback/Loader';
+import {
+  BlockingActivity,
+  WorkspaceSkeleton,
+} from '@/components/feedback/BlockingActivity';
 import { authErrorMessage } from '@/lib/api/api-error';
 import { useAuth } from '../hooks/use-auth';
 import { useAuthAction } from '../hooks/use-auth-action';
@@ -27,11 +30,21 @@ export function SessionPending() {
         </AuthButton>
       </div>
     );
-  return <Loader label="Restoring your secure session…" />;
+  return (
+    <BlockingActivity label="Restoring your secure session…">
+      <WorkspaceSkeleton />
+    </BlockingActivity>
+  );
 }
-export function GuestOnly({ children }: PropsWithChildren) {
+export function GuestOnly({
+  children,
+  eager = false,
+}: PropsWithChildren<{ eager?: boolean }>) {
   const { snapshot, user } = useAuth();
-  if (snapshot.status === 'restoring' || (snapshot.status === 'ready' && !user))
+  if (
+    (!eager && snapshot.status === 'restoring') ||
+    (snapshot.status === 'ready' && !user)
+  )
     return <SessionPending />;
   if (user)
     return (

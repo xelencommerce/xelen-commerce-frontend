@@ -102,7 +102,7 @@ describe('application routes', () => {
       },
     });
     expect(
-      await screen.findByRole('heading', { name: 'Super Admin' }),
+      await screen.findByRole('heading', { name: 'Master dashboard' }),
     ).toBeVisible();
   });
 });
@@ -129,6 +129,13 @@ it('single-flights initial restoration under React Strict Mode', async () => {
     router.dispose();
   });
   await screen.findByRole('heading', { name: 'Welcome back' });
+  await (
+    await import('@testing-library/react')
+  ).waitFor(() =>
+    expect(
+      fixture.requests.filter((item) => item.path === '/auth/refresh'),
+    ).toHaveLength(1),
+  );
   expect(
     fixture.requests.filter((item) => item.path === '/auth/refresh'),
   ).toHaveLength(1);

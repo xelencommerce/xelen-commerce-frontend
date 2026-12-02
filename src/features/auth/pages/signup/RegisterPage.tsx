@@ -14,11 +14,12 @@ export function RegisterPage() {
   usePageTitle('Sign up');
   const { session, snapshot } = useAuth();
   const navigate = useNavigate();
-  const signup = useAuthAction<SignupValues>((values) =>
-    session.startRegistration(values),
+  const signup = useAuthAction<SignupValues>(
+    (values) => session.startRegistration(values),
+    'Creating your signup request…',
   );
   return (
-    <GuestOnly>
+    <GuestOnly eager>
       <AuthSection
         title="Sign up to Zellen"
         subtitle="Enter your personal data to create an account."

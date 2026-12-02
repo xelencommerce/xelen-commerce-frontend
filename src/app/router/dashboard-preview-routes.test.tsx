@@ -21,7 +21,7 @@ describe('development-only dashboard routing', () => {
       vi.resetModules();
     }
   });
-  it('registers a lazy preview in development without changing production admin routes', async () => {
+  it('keeps preview unavailable in development and retains the protected admin route', async () => {
     vi.stubEnv('DEV', true);
     try {
       vi.resetModules();
@@ -29,8 +29,8 @@ describe('development-only dashboard routing', () => {
       expect(
         matchRoutes(routeConfig, '/__preview/super-admin/master-dashboard')?.at(
           -1,
-        )?.route.lazy,
-      ).toBeTypeOf('function');
+        )?.route.path,
+      ).toBe('*');
       expect(matchRoutes(routeConfig, '/admin')?.at(-1)?.route.path).toBe(
         '/admin',
       );

@@ -1,4 +1,4 @@
-import { Hourglass } from 'lucide-react';
+import { Spinner } from './Spinner';
 import { cn } from '@/utils/cn';
 
 export function Loader({
@@ -17,7 +17,7 @@ export function Loader({
         className,
       )}
     >
-      <Hourglass aria-hidden="true" className="size-5 shrink-0" />
+      <Spinner />
       <span>{label}</span>
     </div>
   );

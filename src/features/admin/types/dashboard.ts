@@ -29,8 +29,15 @@ export interface RiskAlert {
 export interface MerchantActivity {
   id: string;
   name: string;
-  status: 'Onboarded' | 'Suspended' | 'Upgraded';
-  plan: 'Basic' | 'Pro' | 'Scale' | 'Enterprise';
+  status:
+    | 'Onboarded'
+    | 'Suspended'
+    | 'Upgraded'
+    | 'REGISTERED'
+    | 'BUSINESS_PROFILE_UPDATED'
+    | 'DEMO_SEEDED';
+  plan: string | null;
+  isDemo?: boolean;
   date: string;
 }
 export interface DailyPayment {
@@ -68,7 +75,13 @@ export interface DashboardDataSource {
     signal?: AbortSignal,
   ): Promise<DashboardSnapshot>;
   getActivity(
-    query: { page: number; pageSize: number },
+    query: {
+      page: number;
+      pageSize: number;
+      sort?: string;
+      direction?: string;
+      status?: string;
+    },
     signal?: AbortSignal,
   ): Promise<MerchantActivityPage>;
 }

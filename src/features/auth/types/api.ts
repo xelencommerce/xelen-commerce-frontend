@@ -68,6 +68,8 @@ export const userSchema = z.object({
   memberships: z.array(
     z.object({
       tenantId: z.string(),
+      name: z.string().nullable().optional(),
+      status: z.enum(['PENDING', 'ACTIVE', 'SUSPENDED']).optional(),
       role: z.string(),
       permissions: z.array(z.string()),
     }),

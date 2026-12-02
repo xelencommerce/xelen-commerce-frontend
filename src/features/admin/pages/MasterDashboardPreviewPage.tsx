@@ -245,6 +245,8 @@ export function MasterDashboardPreviewPage() {
               </>
             )}
             <MerchantActivityTable
+              source={mockDashboardSource}
+              queryScope={['admin-preview', 'activity']}
               onUnavailable={unavailable}
               onView={(merchant) =>
                 setDialog({

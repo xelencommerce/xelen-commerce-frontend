@@ -15,10 +15,12 @@ export function DateRangePicker({
   value,
   onApply,
   onClose,
+  today = DEMO_TODAY,
 }: {
   value: DateRange;
   onApply: (value: DateRange) => void;
   onClose: () => void;
+  today?: string | undefined;
 }) {
   const [start, setStart] = useState<string | null>(value.start);
   const [end, setEnd] = useState<string | null>(value.end);
@@ -146,7 +148,7 @@ export function DateRangePicker({
             aria-pressed={Boolean(
               start && day >= start && day <= (end ?? start),
             )}
-            aria-current={day === DEMO_TODAY ? 'date' : undefined}
+            aria-current={day === today ? 'date' : undefined}
             data-outside={day.slice(0, 7) !== month.slice(0, 7)}
             data-endpoint={day === start || day === end}
             onFocus={() => setFocused(day)}
@@ -178,7 +180,11 @@ export function DateRangePicker({
         <button
           type="button"
           className="dashboard-button dashboard-button--primary"
-          disabled={!start || !end}
+          disabled={
+            !start ||
+            !end ||
+            Date.parse(end) - Date.parse(start) > 365 * 86400000
+          }
           onClick={() => {
             if (start && end) onApply({ start, end });
           }}

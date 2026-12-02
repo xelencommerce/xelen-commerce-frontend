@@ -12,12 +12,15 @@ export function LoginPage() {
   usePageTitle('Login');
   const { session, snapshot } = useAuth();
   const navigate = useNavigate();
-  const login = useAuthAction<LoginValues>((values) => session.login(values));
+  const login = useAuthAction<LoginValues>(
+    (values) => session.login(values),
+    'Signing in…',
+  );
   const error =
     login.error ??
     (snapshot.status === 'anonymous' ? snapshot.error : undefined);
   return (
-    <GuestOnly>
+    <GuestOnly eager>
       <AuthSection
         title="Welcome back"
         subtitle="Log in to manage your store, orders and messages."

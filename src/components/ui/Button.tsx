@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef } from 'react';
 import { cn } from '@/utils/cn';
+import { Spinner } from '@/components/feedback/Spinner';
 
 export type ButtonProps = ComponentPropsWithRef<'button'> & {
   variant?: 'primary' | 'secondary' | 'ghost';
@@ -41,6 +42,7 @@ export function Button({
         className,
       )}
     >
+      {loading && <Spinner className="size-4" />}
       {children}
       {loading && <span className="sr-only"> (loading)</span>}
     </button>

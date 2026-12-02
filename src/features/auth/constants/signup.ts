@@ -2,23 +2,7 @@ import { FileBadge, House, IdCard, MapPin } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { DocumentKind } from '../types/signup';
 
-export const industries = [
-  'Fashion & Accessories',
-  'Beauty & Personal Care',
-  'Food & Beverages',
-  'Electronics & Gadgets',
-  'Home & Lifestyle',
-  'Arts, Crafts & Handmade',
-  'Health, Fitness & Wellness',
-  'Digital Products & Software',
-  'Education & Coaching',
-  'Creators & Communities',
-  'Services & Consulting',
-  'Events & Experiences',
-  'Nonprofits & Fundraising',
-  'Multiple Categories',
-  'Other',
-] as const;
+export { industries } from '@/constants/industries';
 
 export const documentDefinitions: {
   kind: DocumentKind;

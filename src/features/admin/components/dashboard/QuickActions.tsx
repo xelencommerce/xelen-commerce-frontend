@@ -25,9 +25,11 @@ const actions = [
 export function QuickActions({
   bento = false,
   onAction,
+  live = false,
 }: {
   bento?: boolean;
   onAction: (title: string) => void;
+  live?: boolean;
 }) {
   return (
     <DashboardCard
@@ -44,7 +46,7 @@ export function QuickActions({
           >
             <Icon size={24} strokeWidth={1.5} />
             <span>
-              {label} ({count}){bento && <small>{note}</small>}
+              {label} ({live ? '—' : count}){bento && <small>{note}</small>}
             </span>
             <ArrowRight size={24} strokeWidth={1.5} aria-hidden="true" />
           </Button>

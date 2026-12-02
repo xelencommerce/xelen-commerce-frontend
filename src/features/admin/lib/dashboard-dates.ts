@@ -21,16 +21,22 @@ export function validDate(value: string): boolean {
 }
 export function validRange(range: DateRange): boolean {
   return (
-    validDate(range.start) && validDate(range.end) && range.start <= range.end
+    validDate(range.start) &&
+    validDate(range.end) &&
+    range.start <= range.end &&
+    Date.parse(range.end) - Date.parse(range.start) <= 365 * 86400000
   );
 }
-export function presetRange(preset: Exclude<DatePreset, 'custom'>): DateRange {
+export function presetRange(
+  preset: Exclude<DatePreset, 'custom'>,
+  today = DEMO_TODAY,
+): DateRange {
   return {
     start: addDays(
-      DEMO_TODAY,
+      today,
       preset === 'today' ? 0 : preset === 'weekly' ? -6 : -29,
     ),
-    end: DEMO_TODAY,
+    end: today,
   };
 }
 export function displayDate(

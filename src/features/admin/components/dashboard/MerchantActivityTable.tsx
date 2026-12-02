@@ -1,25 +1,43 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { DashboardCard, StatusBadge } from './DashboardPrimitives';
-import { mockDashboardSource } from '../../services/mock-dashboard-source';
+import type { DashboardDataSource } from '../../types/dashboard';
 import { displayDate } from '../../lib/dashboard-dates';
 import type { MerchantActivity } from '../../types/dashboard';
 
 export function MerchantActivityTable({
   onView,
   onUnavailable,
+  source,
+  queryScope,
+  live = false,
 }: {
+  source: Pick<DashboardDataSource, 'getActivity'>;
+  queryScope: readonly unknown[];
+  live?: boolean;
   onView: (merchant: MerchantActivity) => void;
   onUnavailable: (title: string) => void;
 }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [sort, setSort] = useState('date');
+  const [direction, setDirection] = useState('desc');
+  const [status, setStatus] = useState('');
   const query = useQuery({
-    queryKey: ['admin-preview', 'activity', page, pageSize],
+    queryKey: [...queryScope, page, pageSize, sort, direction, status],
+    meta: { protected: live },
+    placeholderData: keepPreviousData,
     queryFn: ({ signal }) =>
-      mockDashboardSource.getActivity({ page, pageSize }, signal),
+      source.getActivity(
+        {
+          page,
+          pageSize,
+          ...(live ? { sort, direction, ...(status ? { status } : {}) } : {}),
+        },
+        signal,
+      ),
   });
   const totalPages = Math.max(
     1,
@@ -47,6 +65,55 @@ export function MerchantActivityTable({
           View all merchants <ArrowRight size={24} strokeWidth={1.5} />
         </button>
       </header>
+      {live && (
+        <div className="dashboard-table-filters">
+          <label>
+            Activity{' '}
+            <select
+              aria-label="Activity type"
+              value={status}
+              onChange={(event) => {
+                setStatus(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All activity</option>
+              <option value="REGISTERED">Registered</option>
+              <option value="BUSINESS_PROFILE_UPDATED">Profile updated</option>
+              <option value="DEMO_SEEDED">Demo records</option>
+            </select>
+          </label>
+          <label>
+            Sort by{' '}
+            <select
+              aria-label="Activity sort"
+              value={sort}
+              onChange={(event) => {
+                setSort(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="date">Date</option>
+              <option value="name">Merchant name</option>
+            </select>
+          </label>
+          <label>
+            Order{' '}
+            <select
+              aria-label="Activity order"
+              value={direction}
+              onChange={(event) => {
+                setDirection(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="desc">Descending</option>
+              <option value="asc">Ascending</option>
+            </select>
+          </label>
+          {query.isFetching && <span role="status">Updating activity…</span>}
+        </div>
+      )}
       {query.isError ? (
         <ErrorState
           title="Merchant activity could not load"
@@ -64,8 +131,9 @@ export function MerchantActivityTable({
           >
             <table className="dashboard-table">
               <caption className="sr-only">
-                Recent merchant activity. Mock data; independent of the
-                financial reporting period.
+                {live
+                  ? 'Recent merchant activity for the selected UTC period.'
+                  : 'Recent merchant activity. Mock data; independent of the financial reporting period.'}
               </caption>
               <thead>
                 <tr>
@@ -83,6 +151,12 @@ export function MerchantActivityTable({
                       <span role="status">Loading merchant activity…</span>
                     </td>
                   </tr>
+                ) : query.data.items.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="dashboard-empty-row">
+                      No merchant activity for this period.
+                    </td>
+                  </tr>
                 ) : (
                   query.data.items.map((merchant) => (
                     <tr key={merchant.id}>
@@ -97,13 +171,19 @@ export function MerchantActivityTable({
                                 : 'info'
                           }
                         >
-                          {merchant.status}
+                          {(
+                            {
+                              REGISTERED: 'Registered',
+                              BUSINESS_PROFILE_UPDATED: 'Profile updated',
+                              DEMO_SEEDED: 'Demo record',
+                            } as Record<string, string>
+                          )[merchant.status] ?? merchant.status}
                         </StatusBadge>
                       </td>
-                      <td>{merchant.plan}</td>
+                      <td>{merchant.plan ?? '—'}</td>
                       <td>
                         <time dateTime={merchant.date}>
-                          {displayDate(merchant.date)}
+                          {displayDate(merchant.date.slice(0, 10))}
                         </time>
                       </td>
                       <td>
@@ -131,7 +211,7 @@ export function MerchantActivityTable({
                 type="button"
                 aria-label="Previous merchant page"
                 className="dashboard-page-button"
-                disabled={page <= 1 || query.isPending}
+                disabled={page <= 1 || query.isFetching}
                 onClick={() => setPage((p) => p - 1)}
               >
                 <ChevronLeft size={18} />
@@ -158,7 +238,9 @@ export function MerchantActivityTable({
                 type="button"
                 aria-label="Next merchant page"
                 className="dashboard-page-button"
-                disabled={page >= totalPages || query.isPending}
+                disabled={
+                  page >= totalPages || query.isFetching || !query.data?.total
+                }
                 onClick={() => setPage((p) => p + 1)}
               >
                 <ChevronRight size={18} />

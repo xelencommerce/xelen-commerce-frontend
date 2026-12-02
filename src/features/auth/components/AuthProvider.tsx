@@ -3,9 +3,14 @@ import { useQueryClient } from '@tanstack/react-query';
 import { apiClient, installAuthenticationTransport } from '@/lib/api/client';
 import { AuthContext } from '../lib/auth-context';
 import { AuthSession } from '../lib/auth-session';
-export function AuthProvider({ children }: PropsWithChildren) {
+export function AuthProvider({
+  children,
+  preloadWorkspaces,
+}: PropsWithChildren<{ preloadWorkspaces?: () => void }>) {
   const queries = useQueryClient();
-  const [session] = useState(() => new AuthSession(queries));
+  const [session] = useState(
+    () => new AuthSession(queries, undefined, preloadWorkspaces),
+  );
   useEffect(() => {
     const removeTransport = installAuthenticationTransport(apiClient, session);
     const disconnect = session.connect();

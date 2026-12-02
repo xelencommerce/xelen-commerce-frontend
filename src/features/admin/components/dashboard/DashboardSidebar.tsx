@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   ChevronDown,
@@ -35,12 +36,20 @@ export function DashboardSidebar({
   onCollapse,
   onClose,
   onUnavailable,
+  profileName,
+  profileActions,
+  homeTo = '/__preview/super-admin/master-dashboard',
+  onProfile,
 }: {
   collapsed: boolean;
   mobileOpen: boolean;
   onCollapse: () => void;
   onClose: () => void;
   onUnavailable: (title: string) => void;
+  profileName?: string;
+  profileActions?: ReactNode;
+  homeTo?: string;
+  onProfile?: () => void;
 }) {
   const aside = useRef<HTMLElement>(null);
   const profile = useRef<HTMLDetailsElement>(null);
@@ -123,7 +132,7 @@ export function DashboardSidebar({
       >
         <div className="dashboard-sidebar-top">
           <Link
-            to="/__preview/super-admin/master-dashboard"
+            to={homeTo}
             className="dashboard-brand"
             aria-label="Zellen Master dashboard"
           >
@@ -201,28 +210,41 @@ export function DashboardSidebar({
             <span>Collapse sidebar</span>
           </button>
           <details ref={profile} className="dashboard-profile">
-            <summary aria-label="Open demo administrator profile">
-              <span className="dashboard-profile-avatar">O</span>
+            <summary
+              aria-label={
+                profileName
+                  ? 'Open administrator profile'
+                  : 'Open demo administrator profile'
+              }
+            >
+              <span className="dashboard-profile-avatar">
+                {(profileName ?? 'Olaf').slice(0, 1).toUpperCase()}
+              </span>
               <span className="dashboard-profile-text">
-                <strong>Olaf</strong>
-                <small>Demo administrator</small>
+                <strong title={profileName}>{profileName ?? 'Olaf'}</strong>
+                <small>
+                  {profileName ? 'Super Admin' : 'Demo administrator'}
+                </small>
               </span>
               <ChevronDown size={16} />
             </summary>
             <div className="dashboard-profile-menu">
-              <p>Development profile</p>
+              <p>{profileName ? 'Signed-in account' : 'Development profile'}</p>
               <button
                 type="button"
                 onClick={() => {
                   if (profile.current) profile.current.open = false;
-                  onUnavailable('Profile settings');
+                  if (onProfile) onProfile();
+                  else onUnavailable('Profile settings');
                 }}
               >
                 Profile & settings
               </button>
-              <Link to="/login">
-                <LogIn size={16} /> Return to login
-              </Link>
+              {profileActions ?? (
+                <Link to="/login">
+                  <LogIn size={16} /> Return to login
+                </Link>
+              )}
             </div>
           </details>
         </div>

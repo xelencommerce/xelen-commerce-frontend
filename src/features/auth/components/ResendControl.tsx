@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Clock3 } from 'lucide-react';
+import { Spinner } from '@/components/feedback/Spinner';
 import { useResendCooldown } from '../hooks/use-resend-cooldown';
 
 interface ResendControlProps {
@@ -35,6 +36,7 @@ export function ResendControl({
           } else restart(result ?? 45);
         }}
       >
+        {pending && <Spinner className="mr-2 size-3" />}
         {label}
       </button>
       <span className="auth-resend-time">

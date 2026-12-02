@@ -1,5 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router';
-import { Loader } from '@/components/feedback/Loader';
+import { ApplicationLoadingScreen } from '@/components/feedback/BlockingActivity';
 import { routes } from '@/constants/routes';
 import { NotFoundPage } from './NotFoundPage';
 import { RootLayout } from './RootLayout';
@@ -29,7 +29,7 @@ export const routeConfig: RouteObject[] = [
   {
     Component: RootLayout,
     ErrorBoundary: RouteErrorPage,
-    hydrateFallbackElement: <Loader label="Loading application…" />,
+    hydrateFallbackElement: <ApplicationLoadingScreen />,
     children: [
       { index: true, element: <Navigate to={routes.login} replace /> },
       {
@@ -119,13 +119,6 @@ export const routeConfig: RouteObject[] = [
       },
       ...(import.meta.env.DEV
         ? [
-            {
-              path: '/__preview/super-admin/master-dashboard',
-              lazy: async () => ({
-                Component: (await import('@/features/admin/preview'))
-                  .MasterDashboardPreviewPage,
-              }),
-            },
             {
               path: '/__preview/auth',
               lazy: authPage('AuthShell'),

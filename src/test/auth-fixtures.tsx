@@ -10,6 +10,7 @@ import { AppProviders } from '@/app/providers/AppProviders';
 import { routeConfig } from '@/app/router/routes';
 import { apiClient } from '@/lib/api/client';
 import type { CurrentUser } from '@/features/auth/types/api';
+import { fixtureOverview, fixtureActivity } from './workspace-fixtures';
 export const fixtureToken = 'v'.repeat(43);
 export const fixtureRegistrationId = '4c4f1fc1-f111-4111-8111-123456789abc';
 export const fixtureUser: CurrentUser = {
@@ -21,7 +22,7 @@ export const fixtureUser: CurrentUser = {
     {
       tenantId: 'tenant-a',
       role: 'MERCHANT_ADMIN',
-      permissions: ['merchant.profile.read'],
+      permissions: ['merchant.profile.read', 'merchant.profile.update'],
     },
   ],
   dashboard: '/merchant',
@@ -73,6 +74,7 @@ export function fixtureHttpError(
 export function installAuthFixture(
   options: {
     authenticated?: boolean;
+    waitForRestore?: () => Promise<void>;
     registration?: boolean;
     verificationOnly?: boolean;
     user?: CurrentUser;
@@ -87,6 +89,19 @@ export function installAuthFixture(
   document.cookie = 'xelen_csrf=; Max-Age=0; path=/';
   installBrowserLock();
   let authenticated = options.authenticated ?? false;
+  const currentUser = structuredClone(options.user ?? fixtureUser);
+  const profiles = new Map<
+    string,
+    {
+      id: string;
+      tenantId: string;
+      businessName: string;
+      industry: string;
+      otherIndustry: string | null;
+      createdAt: string;
+      updatedAt: string;
+    }
+  >();
   let registered = options.registration ?? false;
   let verified = false;
   let claimed = false;
@@ -94,6 +109,7 @@ export function installAuthFixture(
     path: string;
     body: Record<string, unknown>;
     protected: boolean;
+    params: Record<string, unknown>;
   }[] = [];
   const original = apiClient.defaults.adapter;
   const adapter: AxiosAdapter = async (config) => {
@@ -103,7 +119,12 @@ export function installAuthFixture(
       typeof config.data === 'string'
         ? (JSON.parse(config.data) as Record<string, unknown>)
         : {};
-    requests.push({ path, body, protected: config.authRequired === true });
+    requests.push({
+      path,
+      body,
+      protected: config.authRequired === true,
+      params: (config.params ?? {}) as Record<string, unknown>,
+    });
     const rejected = options.reject?.(path, body);
     if (rejected)
       throw fixtureHttpError(config, rejected.status, rejected.code);
@@ -123,13 +144,59 @@ export function installAuthFixture(
       document.cookie = 'xelen_csrf=fixture-csrf; path=/';
       data = { csrfToken: 'fixture-csrf' };
     } else if (path === '/auth/refresh') {
+      await options.waitForRestore?.();
       if (!authenticated)
         throw fixtureHttpError(config, 401, 'AUTHENTICATION_REQUIRED');
       data = issue();
     } else if (path === '/auth/me') {
       if (!authenticated)
         throw fixtureHttpError(config, 401, 'AUTHENTICATION_REQUIRED');
-      data = options.user ?? fixtureUser;
+      data = currentUser;
+    } else if (path === '/super-admin/dashboard/overview') {
+      data = fixtureOverview;
+    } else if (path === '/super-admin/dashboard/merchant-activity') {
+      const params = config.params as Record<string, unknown>;
+      const page = Number(params.page ?? 1),
+        pageSize = Number(params.pageSize ?? 10);
+      const items =
+        params.status && params.status !== 'DEMO_SEEDED' ? [] : fixtureActivity;
+      data = {
+        availability: 'available',
+        items: items.slice((page - 1) * pageSize, page * pageSize),
+        pagination: {
+          page,
+          pageSize,
+          total: items.length,
+          totalPages: Math.ceil(items.length / pageSize),
+        },
+      };
+    } else if (/^\/merchants\/[^/]+\/business-profile$/.test(path)) {
+      const tenantId = path.split('/')[2]!;
+      if (config.method === 'patch') {
+        const now = new Date().toISOString();
+        const profile = {
+          id: 'fixture-profile-' + tenantId,
+          tenantId,
+          businessName: String(body.businessName),
+          industry: String(body.industry),
+          otherIndustry:
+            typeof body.otherIndustry === 'string' ? body.otherIndustry : null,
+          createdAt: now,
+          updatedAt: now,
+        };
+        profiles.set(tenantId, profile);
+        const membership = currentUser.memberships.find(
+          (item) => item.tenantId === tenantId,
+        );
+        if (membership) membership.name = profile.businessName;
+        data = profile;
+      } else
+        data = {
+          id: tenantId,
+          name: profiles.get(tenantId)?.businessName ?? null,
+          status: 'PENDING',
+          profile: profiles.get(tenantId) ?? null,
+        };
     } else if (path === '/auth/register') {
       registered = true;
       data = {

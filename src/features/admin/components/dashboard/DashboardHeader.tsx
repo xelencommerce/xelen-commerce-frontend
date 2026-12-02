@@ -11,6 +11,8 @@ export function DashboardHeader({
   onMenu,
   onNotifications,
   navigationOpen,
+  today,
+  greeting = 'Good morning, Olaf. Here’s your platform today.',
 }: {
   preset: DatePreset;
   range: DateRange;
@@ -18,6 +20,8 @@ export function DashboardHeader({
   onMenu: () => void;
   onNotifications: () => void;
   navigationOpen: boolean;
+  today?: string;
+  greeting?: string;
 }) {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const closeCalendar = useCallback(() => setCalendarOpen(false), []);
@@ -36,7 +40,7 @@ export function DashboardHeader({
         </button>
         <div>
           <h1>Master dashboard</h1>
-          <p>Good morning, Olaf. Here’s your platform today.</p>
+          <p>{greeting}</p>
         </div>
       </div>
       <div className="dashboard-header-actions">
@@ -57,7 +61,7 @@ export function DashboardHeader({
                   if (item === 'custom') setCalendarOpen((open) => !open);
                   else {
                     closeCalendar();
-                    onRangeChange(presetRange(item), item);
+                    onRangeChange(presetRange(item, today), item);
                   }
                 }}
               >
@@ -73,6 +77,7 @@ export function DashboardHeader({
           {calendarOpen && (
             <DateRangePicker
               value={range}
+              today={today}
               onClose={closeCalendar}
               onApply={(next) => {
                 onRangeChange(next, 'custom');

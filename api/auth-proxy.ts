@@ -5,6 +5,15 @@ const getPaths = new Set([
   'auth/me',
   'health/live',
   'health/ready',
+  ...[
+    'overview',
+    'metrics',
+    'gmv',
+    'payment-health',
+    'risk-alerts',
+    'settlements',
+    'merchant-activity',
+  ].map((section) => `super-admin/dashboard/${section}`),
 ]);
 const postPaths = new Set([
   'auth/register',
@@ -36,7 +45,7 @@ function failure(
     },
   );
 }
-/** Fixed auth-only upstream. This server module must never enter the Vite browser bundle. */
+/** Fixed API upstream with exact endpoint/method allowlists. Never enters the browser bundle. */
 export async function proxyAuthentication(
   request: Request,
   settings = process.env,
@@ -61,7 +70,11 @@ export async function proxyAuthentication(
     registrationPath &&
     ((request.method === 'GET' && registrationPath[1] === 'status') ||
       (request.method === 'POST' && registrationPath[1] === 'claim'));
-  if (!allowed?.has(path) && !registrationAllowed)
+  const profileAllowed =
+    /^(merchants)\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/business-profile$/i.test(
+      path,
+    ) && ['GET', 'PATCH'].includes(request.method);
+  if (!allowed?.has(path) && !registrationAllowed && !profileAllowed)
     return failure(
       404,
       'NOT_FOUND',
@@ -128,7 +141,7 @@ export async function proxyAuthentication(
   if (settings.VERCEL === '1' && platformIp && isIP(platformIp))
     headers.set('X-Xelen-Client-IP', platformIp);
   let body: string | undefined;
-  if (request.method === 'POST') {
+  if (request.method === 'POST' || request.method === 'PATCH') {
     if (
       !request.headers
         .get('content-type')
@@ -172,8 +185,35 @@ export async function proxyAuthentication(
     body = Buffer.concat(chunks).toString('utf8');
     headers.set('content-type', 'application/json');
   }
+  const target = new URL(`/api/v1/${path}`, origin);
+  const dashboardParameters = new Set([
+    'period',
+    'start',
+    'end',
+    'page',
+    'pageSize',
+    'sort',
+    'direction',
+    'status',
+    'currency',
+  ]);
+  for (const [key, value] of url.searchParams) {
+    if (key === 'path') continue;
+    if (
+      request.method !== 'GET' ||
+      !path.startsWith('super-admin/dashboard/') ||
+      !dashboardParameters.has(key)
+    )
+      return failure(
+        400,
+        'VALIDATION_ERROR',
+        'The request contains invalid parameters.',
+        requestId,
+      );
+    target.searchParams.append(key, value);
+  }
   try {
-    const response = await upstream(new URL(`/api/v1/${path}`, origin), {
+    const response = await upstream(target, {
       method: request.method,
       headers,
       ...(body !== undefined ? { body } : {}),

@@ -78,9 +78,13 @@ it('registers pending, verifies email explicitly, enrolls a real QR contract, an
   await user.click(screen.getByRole('checkbox', { name: /I have saved/ }));
   await user.click(screen.getByRole('button', { name: 'Continue' }));
   await screen.findByRole('heading', { name: 'Merchant' });
-  expect(fixture.requests.some((item) => !item.path.startsWith('/auth/'))).toBe(
-    false,
-  );
+  expect(
+    fixture.requests.some(
+      (item) =>
+        !item.path.startsWith('/auth/') &&
+        item.path !== '/merchants/tenant-a/business-profile',
+    ),
+  ).toBe(false);
   expect(sessionStorage.length).toBe(0);
   expect(
     Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)),
