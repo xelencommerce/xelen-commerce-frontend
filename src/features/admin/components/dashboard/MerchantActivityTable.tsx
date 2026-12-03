@@ -13,10 +13,12 @@ export function MerchantActivityTable({
   source,
   queryScope,
   live = false,
+  protectedData = false,
 }: {
   source: Pick<DashboardDataSource, 'getActivity'>;
   queryScope: readonly unknown[];
   live?: boolean;
+  protectedData?: boolean;
   onView: (merchant: MerchantActivity) => void;
   onUnavailable: (title: string) => void;
 }) {
@@ -27,7 +29,7 @@ export function MerchantActivityTable({
   const [status, setStatus] = useState('');
   const query = useQuery({
     queryKey: [...queryScope, page, pageSize, sort, direction, status],
-    meta: { protected: live },
+    meta: { protected: live || protectedData },
     placeholderData: keepPreviousData,
     queryFn: ({ signal }) =>
       source.getActivity(

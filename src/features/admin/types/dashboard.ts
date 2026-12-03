@@ -17,12 +17,12 @@ export interface DashboardMetric {
   change?: string | undefined;
   description: string;
   tone: StatusTone;
-  trend?: 'up' | 'down';
+  trend?: 'up' | 'down' | undefined;
 }
 export interface RiskAlert {
   id: string;
   title: string;
-  severity: 'Critical' | 'High';
+  severity: 'Critical' | 'High' | 'Medium' | 'Low';
   description: string;
   time: string;
 }
@@ -60,7 +60,13 @@ export interface DashboardSnapshot {
   settlements: Settlement[];
   refundVolume: number;
   chargebackRate: number;
-  paymentDistribution: { label: string; value: number; tone: StatusTone }[];
+  paymentDistribution: {
+    label: string;
+    value: number;
+    tone: StatusTone;
+    count?: number;
+    amount?: number;
+  }[];
 }
 export interface MerchantActivityPage {
   items: MerchantActivity[];

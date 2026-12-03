@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Bell, Menu } from 'lucide-react';
+import { Bell, Menu, List, LayoutGrid } from 'lucide-react';
 import { DateRangePicker } from './DateRangePicker';
 import { displayDate, presetRange } from '../../lib/dashboard-dates';
 import type { DatePreset, DateRange } from '../../types/dashboard';
@@ -12,6 +12,9 @@ export function DashboardHeader({
   onNotifications,
   navigationOpen,
   today,
+  view,
+  onViewChange,
+  sample = false,
   greeting = 'Good morning, Olaf. Here’s your platform today.',
 }: {
   preset: DatePreset;
@@ -21,6 +24,9 @@ export function DashboardHeader({
   onNotifications: () => void;
   navigationOpen: boolean;
   today?: string;
+  view?: 'v1' | 'bento';
+  onViewChange?: (view: 'v1' | 'bento') => void;
+  sample?: boolean;
   greeting?: string;
 }) {
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -39,11 +45,49 @@ export function DashboardHeader({
           <Menu size={22} />
         </button>
         <div>
-          <h1>Master dashboard</h1>
+          <div className="dashboard-heading-row">
+            <h1>Master dashboard</h1>
+            {sample && (
+              <span
+                className="dashboard-sample-label"
+                title="Fixed Figma figures. Date selection will affect data after API integration."
+              >
+                Sample data
+              </span>
+            )}
+          </div>
           <p>{greeting}</p>
         </div>
       </div>
       <div className="dashboard-header-actions">
+        {view && onViewChange && (
+          <div
+            className="dashboard-layout-switch"
+            role="group"
+            aria-label="Dashboard layout"
+          >
+            <button
+              type="button"
+              aria-label="V1 — List layout"
+              aria-pressed={view === 'v1'}
+              title="V1 — List layout"
+              onClick={() => onViewChange('v1')}
+            >
+              <List size={18} />
+              <span>V1</span>
+            </button>
+            <button
+              type="button"
+              aria-label="V2 — Bento layout"
+              aria-pressed={view === 'bento'}
+              title="V2 — Bento layout"
+              onClick={() => onViewChange('bento')}
+            >
+              <LayoutGrid size={18} />
+              <span>V2</span>
+            </button>
+          </div>
+        )}
         <div className="dashboard-date-control">
           <div
             role="group"

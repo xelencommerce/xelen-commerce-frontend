@@ -150,7 +150,7 @@ test('merchant saves a real authorized profile and restores it after reload', as
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
-test('TOTP Super Admin receives the API dashboard with two data requests and working filters', async ({
+test('TOTP Super Admin uses fixed Figma figures and both layouts with zero dashboard requests', async ({
   page,
   request,
 }, info) => {
@@ -165,24 +165,25 @@ test('TOTP Super Admin receives the API dashboard with two data requests and wor
   await expect(
     page.getByRole('heading', { name: 'Master dashboard', exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole('table')).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Next merchant page' }),
-  ).toBeVisible();
-  expect(dataRequests.sort()).toEqual([
-    '/api/v1/super-admin/dashboard/merchant-activity',
-    '/api/v1/super-admin/dashboard/overview',
-  ]);
+  await expect(page.getByText('Sample data', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Dashboard data')).toHaveCount(0);
+  await expect(page.locator('.dashboard-environment')).toHaveCount(0);
   await expect(page.locator('.dashboard-profile-text strong')).toHaveText(
     email,
   );
+  await expect(page.getByText('$1.24M', { exact: true })).toBeVisible();
+  await expect(page.getByText('4,821', { exact: true })).toBeVisible();
   await expect(
-    page.getByText(
-      'Payment statistics are unavailable until a payment source is connected.',
-    ),
+    page.locator('.dashboard-activity .dashboard-table-footer strong'),
+  ).toHaveText('136');
+  await expect(
+    page.getByText('Apex Retail Solutions', { exact: true }),
   ).toBeVisible();
+  if (info.project.name === 'desktop')
+    await page.setViewportSize({ width: 1440, height: 1531 });
+  await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({
-    path: `test-results/admin-expanded-${info.project.name}.png`,
+    path: `test-results/admin-v1-${info.project.name}.png`,
     fullPage: true,
   });
   if (info.project.name === 'mobile') {
@@ -201,44 +202,79 @@ test('TOTP Super Admin receives the API dashboard with two data requests and wor
       'data-sidebar-collapsed',
       'true',
     );
+    await page.screenshot({
+      path: 'test-results/admin-v1-collapsed.png',
+      fullPage: true,
+    });
   }
-  const weeklyActivity = page.waitForResponse(
-    (response) =>
-      response.url().includes('/dashboard/merchant-activity?') &&
-      new URL(response.url()).searchParams.get('period') === 'weekly' &&
-      response.ok(),
-  );
   await page.getByRole('button', { name: 'Weekly', exact: true }).click();
   await expect(page).toHaveURL(/period=weekly/);
-  await weeklyActivity;
-  await page
-    .getByLabel('Activity type', { exact: true })
-    .selectOption('DEMO_SEEDED');
-  await page.getByLabel('Activity sort', { exact: true }).selectOption('name');
-  await page.getByLabel('Activity order', { exact: true }).selectOption('asc');
-  await expect(page.locator('.dashboard-table-footer strong')).toHaveText('12');
-  await expect(
-    page.getByText('[STAGING DEMO] Apex Retail Solutions', { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText('$1.24M', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Next merchant page' }).click();
   await expect(
     page.getByRole('button', { name: 'Merchant page 2', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'V2 — Bento layout' }).click();
+  await expect(
+    page.getByRole('button', { name: 'V2 — Bento layout' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: 'Merchant page 2', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.dashboard-gmv-value strong')).toHaveText(
+    '$1.24M',
+  );
+  await page.getByRole('button', { name: 'Next risk alerts' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Sample risk alert 9', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Previous risk alerts' }).click();
+  await page
+    .getByRole('button', {
+      name: 'View alert Merchant: GlobalTech Inc.',
+      exact: true,
+    })
+    .click();
+  await expect(page.getByRole('dialog')).toContainText('mock risk alert');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: /Processing\s*67/ }).click();
+  await expect(page.locator('.dashboard-donut-visual strong')).toHaveText(
+    '32%',
+  );
+  await page.getByRole('button', { name: /Pending\s*142/ }).click();
   await verifyWorkspaceSizes(page);
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
+  await page.getByRole('button', { name: 'Today', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Merchant page 1', exact: true })
+    .click();
+  if (info.project.name === 'desktop') {
+    await page.setViewportSize({ width: 1440, height: 1877 });
+    await page
+      .getByRole('button', { name: 'Expand sidebar', exact: true })
+      .click();
+  }
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({
-    path: `test-results/admin-workspace-${info.project.name}.png`,
+    path: `test-results/admin-bento-${info.project.name}.png`,
     fullPage: true,
   });
+  await page.getByRole('button', { name: 'V1 — List layout' }).click();
+  await page.goBack();
+  await expect(
+    page.getByRole('button', { name: 'V2 — Bento layout' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'V2 — Bento layout' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.dashboard-gmv-value strong')).toHaveText(
+    '$1.24M',
+  );
   await page.goto('/__preview/super-admin/master-dashboard');
   await expect(
     page.getByRole('heading', { name: 'Page not found' }),
   ).toBeVisible();
+  expect(dataRequests).toEqual([]);
   expect(errors).toEqual([]);
 });
 
@@ -251,11 +287,28 @@ async function verifyWorkspaceSizes(page: Page) {
   ]) {
     await page.setViewportSize(viewport);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const size = await page.evaluate(() => ({
+      viewport: innerWidth,
+      width: document.documentElement.scrollWidth,
+      overflow: [...document.querySelectorAll<HTMLElement>('main *')]
+        .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
+        .slice(0, 10)
+        .map((el) => ({
+          tag: el.tagName,
+          cls: el.className,
+          right: el.getBoundingClientRect().right,
+          width: el.getBoundingClientRect().width,
+        })),
+    }));
+    if (size.width > size.viewport)
+      await page.screenshot({
+        path: `test-results/workspace-overflow-${viewport.width}.png`,
+        fullPage: true,
+      });
     expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
+      size.width,
+      JSON.stringify({ requestedViewport: viewport, ...size }),
+    ).toBeLessThanOrEqual(size.viewport);
   }
   await page.setViewportSize(original);
 }

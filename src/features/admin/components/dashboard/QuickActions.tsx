@@ -46,7 +46,9 @@ export function QuickActions({
           >
             <Icon size={24} strokeWidth={1.5} />
             <span>
-              {label} ({live ? '—' : count}){bento && <small>{note}</small>}
+              {label}
+              {!bento && ` (${live ? '—' : count})`}
+              {bento && <small className="sr-only">{note}</small>}
             </span>
             <ArrowRight size={24} strokeWidth={1.5} aria-hidden="true" />
           </Button>

@@ -121,7 +121,7 @@ it('paginates merchants, resets page size, and offers read-only row details', as
   ).toHaveTextContent('sample merchant');
 });
 
-it('renders Bento charts, keeps Bento when collapsing, and paginates risk cards', async () => {
+it('renders reference charts and keeps Bento when collapsing', async () => {
   const user = userEvent.setup();
   const router = renderPreview('?view=bento');
   await screen.findByRole('group', { name: /Platform GMV chart/ });
@@ -132,7 +132,6 @@ it('renders Bento charts, keeps Bento when collapsing, and paginates risk cards'
   expect(
     screen.getByRole('img', { name: /Payment health:/ }),
   ).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Next risk alerts' }));
   expect(
     screen.getByRole('heading', { name: 'Merchant: Northwind Goods' }),
   ).toBeVisible();

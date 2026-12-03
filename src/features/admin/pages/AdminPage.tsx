@@ -1,27 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
 import { useAuth, SessionControls } from '@/features/auth';
-import { ErrorState } from '@/components/feedback/ErrorState';
 import { DashboardSidebar } from '../components/dashboard/DashboardSidebar';
 import { DashboardHeader } from '../components/dashboard/DashboardHeader';
 import { DashboardDialog } from '../components/dashboard/DashboardDialog';
-import {
-  DashboardCard,
-  DashboardSkeleton,
-} from '../components/dashboard/DashboardPrimitives';
-import { QuickActions } from '../components/dashboard/QuickActions';
-import { KpiCards } from '../components/dashboard/KpiCards';
 import { MerchantActivityTable } from '../components/dashboard/MerchantActivityTable';
+import { MasterDashboardContent } from '../components/dashboard/MasterDashboardContent';
 import { presetRange, validRange } from '../lib/dashboard-dates';
-import { dashboardApi } from '../services/dashboard-api';
-import type { DashboardReport } from '../types/api';
-import type {
-  DashboardDataSource,
-  DashboardMetric,
-  DatePreset,
-  DateRange,
-} from '../types/dashboard';
+import {
+  referenceDashboardSource,
+  referenceSnapshot,
+} from '../services/reference-dashboard-source';
+import type { DatePreset, DateRange } from '../types/dashboard';
 import '../styles/dashboard.css';
 
 export function AdminPage() {
@@ -31,6 +21,8 @@ export function AdminPage() {
   const [dialog, setDialog] = useState<{ title: string; text: string } | null>(
     null,
   );
+  const view = params.get('view') === 'bento' ? 'bento' : 'v1';
+  const collapsed = params.get('sidebar') === 'collapsed';
   const today = new Date().toISOString().slice(0, 10);
   const requested = params.get('period');
   const candidate = {
@@ -44,47 +36,17 @@ export function AdminPage() {
         ? 'custom'
         : 'today';
   const range = preset === 'custom' ? candidate : presetRange(preset, today);
-  const report = useMemo<DashboardReport>(
-    () =>
-      preset === 'custom'
-        ? { period: preset, start: range.start, end: range.end }
-        : { period: preset },
-    [preset, range.start, range.end],
-  );
-  const scope = [
-    'admin',
-    user!.id,
-    snapshot.generation,
-    'dashboard',
-    report,
-  ] as const;
-  const overview = useQuery({
-    queryKey: [...scope, 'overview'],
-    queryFn: ({ signal }) => dashboardApi.overview(report, signal),
-    meta: { protected: true },
-  });
-  const source = useMemo<Pick<DashboardDataSource, 'getActivity'>>(
-    () => ({
-      getActivity: async (query, signal) => {
-        const result = await dashboardApi.activity(report, query, signal);
-        return {
-          ...result.pagination,
-          items: result.items.map((item) => ({
-            ...item,
-            name: item.name ?? 'Unnamed merchant',
-          })),
-        };
-      },
-    }),
-    [report],
-  );
   const closeMobile = useCallback(() => setMobileOpen(false), []);
   const closeDialog = useCallback(() => setDialog(null), []);
+  const showDetails = useCallback(
+    (title: string, text: string) => setDialog({ title, text }),
+    [],
+  );
   const unavailable = useCallback((title: string) => {
     setMobileOpen(false);
     setDialog({
       title,
-      text: 'This section is not connected yet. No business action has been performed.',
+      text: 'This section is not connected yet. The dashboard figures are fixed sample data; no business action has been performed.',
     });
   }, []);
   useEffect(() => {
@@ -100,6 +62,13 @@ export function AdminPage() {
       media?.removeEventListener('change', close);
     };
   }, []);
+  useEffect(() => {
+    if (params.has('data')) {
+      const next = new URLSearchParams(params);
+      next.delete('data');
+      setParams(next, { replace: true });
+    }
+  }, [params, setParams]);
   function changeRange(next: DateRange, period: DatePreset) {
     const value = new URLSearchParams(params);
     value.set('period', period);
@@ -112,71 +81,10 @@ export function AdminPage() {
     }
     setParams(value);
   }
-  const collapsed = params.get('sidebar') === 'collapsed';
-  const metrics = overview.data?.metrics;
-  const definitions: [
-    string,
-    string,
-    { availability: string; value: number | null },
-    string,
-  ][] = metrics
-    ? [
-        [
-          'merchants',
-          'Active merchants',
-          metrics.activeMerchants,
-          'Current active merchants as of the selected end date.',
-        ],
-        [
-          'gmv',
-          'Platform GMV',
-          metrics.platformGmv,
-          'Payment source not connected.',
-        ],
-        [
-          'transactions',
-          'Total transactions',
-          metrics.totalTransactions,
-          'Payment source not connected.',
-        ],
-        [
-          'failed',
-          'Failed payment rate',
-          metrics.failedPaymentRate,
-          'Payment source not connected.',
-        ],
-        [
-          'support',
-          'Open support tickets',
-          metrics.openSupportTickets,
-          'Support source not connected.',
-        ],
-        [
-          'kyc',
-          'Pending KYC',
-          metrics.pendingKyc,
-          'KYC review source not connected.',
-        ],
-      ]
-    : [];
-  const cards: DashboardMetric[] = definitions.map(
-    ([id, label, value, description]) => {
-      return {
-        id,
-        label,
-        description,
-        value:
-          value.availability === 'available' && value.value !== null
-            ? value.value.toLocaleString('en-US')
-            : '—',
-        tone: 'neutral',
-      };
-    },
-  );
   return (
     <div
-      className="admin-dashboard"
-      data-view={collapsed ? 'collapsed' : 'v1'}
+      className="admin-dashboard dashboard-reference"
+      data-view={view}
       data-sidebar-collapsed={collapsed}
     >
       <DashboardSidebar
@@ -194,10 +102,10 @@ export function AdminPage() {
         profileName={user!.email}
         profileActions={<SessionControls />}
         onProfile={() =>
-          setDialog({
-            title: 'Your account',
-            text: `${user!.email} · Super Admin · Authenticator verified`,
-          })
+          showDetails(
+            'Your account',
+            `${user!.email} · Super Admin · Authenticator verified`,
+          )
         }
       />
       <main
@@ -215,71 +123,35 @@ export function AdminPage() {
           onMenu={() => setMobileOpen(true)}
           onNotifications={() => unavailable('Notifications')}
           greeting={`Platform overview · ${user!.email}`}
+          view={view}
+          sample
+          onViewChange={(nextView) => {
+            const next = new URLSearchParams(params);
+            next.set('view', nextView);
+            setParams(next);
+          }}
         />
-        {overview.data?.environment !== 'production' && overview.data && (
-          <p className="dashboard-environment" role="note">
-            {overview.data.environment === 'staging'
-              ? 'Staging environment'
-              : 'Development environment'}{' '}
-            — may include clearly labelled demo merchants. Financial sources are
-            not connected.
-          </p>
-        )}
-        {overview.isPending ? (
-          <DashboardSkeleton />
-        ) : overview.isError ? (
-          <DashboardCard className="dashboard-feedback">
-            <ErrorState
-              title="Dashboard could not load"
-              description="Try again to retrieve your platform data."
-              onRetry={() => {
-                void overview.refetch();
-              }}
-            />
-          </DashboardCard>
-        ) : (
-          <>
-            {overview.isFetching && <p role="status">Updating dashboard…</p>}
-            <QuickActions live onAction={unavailable} />
-            <KpiCards metrics={cards} />
-            <div className="dashboard-middle">
-              <UnavailableCard
-                title="Risk alerts"
-                text="Risk monitoring is not connected yet."
-              />
-              <DashboardCard className="dashboard-unavailable">
-                <h2>Payment health</h2>
-                <p>
-                  Payment statistics are unavailable until a payment source is
-                  connected.
-                </p>
-                <div className="dashboard-unavailable-metrics">
-                  <div>
-                    <span>Refund volume</span>
-                    <strong>—</strong>
-                  </div>
-                  <div>
-                    <span>Chargeback rate</span>
-                    <strong>—</strong>
-                  </div>
-                </div>
-                <h3>Settlement status breakdown</h3>
-                <p>Settlement records are not connected yet.</p>
-              </DashboardCard>
-            </div>
-          </>
-        )}
+        <MasterDashboardContent
+          snapshot={referenceSnapshot(view)}
+          bento={view === 'bento'}
+          onAction={unavailable}
+          onView={showDetails}
+        />
         <MerchantActivityTable
-          key={JSON.stringify(report)}
-          source={source}
-          queryScope={[...scope, 'activity']}
-          live
+          protectedData
+          source={referenceDashboardSource}
+          queryScope={[
+            'admin',
+            user!.id,
+            snapshot.generation,
+            'reference-activity',
+          ]}
           onUnavailable={unavailable}
-          onView={(item) =>
-            setDialog({
-              title: item.name,
-              text: `${item.isDemo ? 'Labelled staging demo record. ' : ''}${item.status === 'REGISTERED' ? 'Merchant registered' : item.status === 'DEMO_SEEDED' ? 'Demo merchant seeded' : 'Business profile updated'} on ${item.date.slice(0, 10)} (UTC). Subscription information is not available.`,
-            })
+          onView={(merchant) =>
+            showDetails(
+              merchant.name,
+              `${merchant.plan} plan · ${merchant.status}. This is a fixed Figma sample, not a real merchant account action.`,
+            )
           }
         />
       </main>
@@ -296,17 +168,5 @@ export function AdminPage() {
         </DashboardDialog>
       )}
     </div>
-  );
-}
-function UnavailableCard({ title, text }: { title: string; text: string }) {
-  return (
-    <DashboardCard className="dashboard-unavailable">
-      <h2>{title}</h2>
-      <div className="dashboard-unavailable-symbol" aria-hidden="true">
-        —
-      </div>
-      <h3>Not connected</h3>
-      <p>{text}</p>
-    </DashboardCard>
   );
 }

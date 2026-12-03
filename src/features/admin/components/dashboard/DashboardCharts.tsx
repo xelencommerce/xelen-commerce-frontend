@@ -4,26 +4,52 @@ import type { DashboardSnapshot } from '../../types/dashboard';
 
 export function GmvLineChart({
   points,
+  reference = false,
 }: {
   points: DashboardSnapshot['gmvTrend'];
+  reference?: boolean;
 }) {
   const gradient = useId();
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(() =>
+    reference ? Math.max(0, points.length - 1) : 0,
+  );
+  const [inspecting, setInspecting] = useState(false);
   const refs = useRef<(SVGCircleElement | null)[]>([]);
   const selected = points[Math.min(active, points.length - 1)];
-  const max = Math.max(1, ...points.map((point) => point.value)) * 1.12;
+  const max = reference
+    ? 4500
+    : Math.max(1, ...points.map((point) => point.value)) * 1.12;
   const coordinate = (index: number) => ({
     x: 60 + (index / Math.max(1, points.length - 1)) * 620,
     y: 200 - ((points[index]?.value ?? 0) / max) * 170,
   });
-  const path = points
+  let path = points
     .map(
       (_, index) =>
         `${index ? 'L' : 'M'}${coordinate(index).x},${coordinate(index).y}`,
     )
     .join(' ');
+  if (reference && points.length) {
+    const positions = points.map((_, index) => coordinate(index));
+    path = `M${positions[0]!.x},${positions[0]!.y}`;
+    for (let i = 0; i < positions.length - 1; i++) {
+      const a = positions[Math.max(0, i - 1)]!,
+        b = positions[i]!,
+        c = positions[i + 1]!,
+        d = positions[Math.min(positions.length - 1, i + 2)]!;
+      path += ` C${b.x + (c.x - a.x) / 6},${b.y + (c.y - a.y) / 6} ${c.x - (d.x - b.x) / 6},${c.y - (d.y - b.y) / 6} ${c.x},${c.y}`;
+    }
+  }
   return (
-    <div className="dashboard-line-chart">
+    <div
+      className={`dashboard-line-chart${reference ? ' dashboard-line-chart--reference' : ''}`}
+      data-inspecting={inspecting}
+      onMouseLeave={() => setInspecting(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setInspecting(false);
+      }}
+    >
       <svg
         viewBox="0 0 720 238"
         role="group"
@@ -46,7 +72,14 @@ export function GmvLineChart({
               strokeDasharray="3 5"
             />
             <text x="48" y={34 + (step * 170) / 3} textAnchor="end">
-              {compactMoney(max * (1 - step / 3))}
+              {reference
+                ? new Intl.NumberFormat('en-US', {
+                    notation: 'compact',
+                    maximumFractionDigits: 1,
+                  })
+                    .format(max * (1 - step / 3))
+                    .toLowerCase()
+                : compactMoney(max * (1 - step / 3))}
             </text>
           </g>
         ))}
@@ -78,8 +111,14 @@ export function GmvLineChart({
                 tabIndex={index === active ? 0 : -1}
                 role="button"
                 aria-label={`${point.label}: ${money(point.value)}`}
-                onFocus={() => setActive(index)}
-                onMouseEnter={() => setActive(index)}
+                onFocus={() => {
+                  setActive(index);
+                  setInspecting(true);
+                }}
+                onMouseEnter={() => {
+                  setActive(index);
+                  setInspecting(true);
+                }}
                 onClick={() => setActive(index)}
                 onKeyDown={(event) => {
                   let next: number;
@@ -96,24 +135,44 @@ export function GmvLineChart({
                 }}
               />
             ))}
-            {points
-              .filter(
-                (_, index) =>
-                  index === 0 ||
-                  index === points.length - 1 ||
-                  index === Math.floor(points.length / 2),
-              )
-              .map((point) => (
-                <text
-                  key={point.label}
-                  x={coordinate(points.indexOf(point)).x}
-                  y="228"
-                  textAnchor="middle"
-                  aria-hidden="true"
-                >
-                  {point.label}
-                </text>
-              ))}
+            {reference
+              ? [
+                  'Mon 18',
+                  'Tue 19',
+                  'Wed 20',
+                  'Thu 21',
+                  'Fri 22',
+                  'Sat 23',
+                  'Sun 24',
+                ].map((label, index) => (
+                  <text
+                    key={label}
+                    x={60 + (index * 620) / 6}
+                    y="228"
+                    textAnchor="middle"
+                    aria-hidden="true"
+                  >
+                    {label}
+                  </text>
+                ))
+              : points
+                  .filter(
+                    (_, index) =>
+                      index === 0 ||
+                      index === points.length - 1 ||
+                      index === Math.floor(points.length / 2),
+                  )
+                  .map((point) => (
+                    <text
+                      key={point.label}
+                      x={coordinate(points.indexOf(point)).x}
+                      y="228"
+                      textAnchor="middle"
+                      aria-hidden="true"
+                    >
+                      {point.label}
+                    </text>
+                  ))}
           </>
         )}
       </svg>
@@ -165,11 +224,14 @@ export function PaymentDonut({
                 stroke={
                   item.tone === 'positive'
                     ? '#3cb46e'
-                    : item.tone === 'warning'
-                      ? '#e5ae42'
-                      : '#e15b5b'
+                    : item.tone === 'info'
+                      ? '#355dbc'
+                      : item.tone === 'warning'
+                        ? '#e5ae42'
+                        : '#e15b5b'
                 }
-                strokeWidth={selected === index ? 22 : 18}
+                strokeWidth={20}
+                strokeLinecap="round"
                 strokeDasharray={`${(item.value / 100) * circumference - 3} ${circumference}`}
                 strokeDashoffset={(-before / 100) * circumference}
                 transform="rotate(-90 90 90)"
@@ -192,7 +254,11 @@ export function PaymentDonut({
           >
             <span data-tone={item.tone} />
             {item.label}
-            <strong>{item.value}%</strong>
+            <strong>
+              {item.count === undefined
+                ? `${item.value}%`
+                : `${item.count} (${money(item.amount ?? 0)})`}
+            </strong>
           </button>
         ))}
       </div>

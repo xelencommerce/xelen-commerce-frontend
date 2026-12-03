@@ -89,8 +89,8 @@ it('does not submit credentials if background restoration discovers an existing 
     false,
   );
 });
-it('loads the real dashboard contract using overview and activity, with no fabricated financial totals', async () => {
-  const fixture = setup('/admin', {
+it('renders fixed Figma values, switches V1/Bento and keeps date selection independent without dashboard requests', async () => {
+  const fixture = setup('/admin?data=figma-demo', {
     authenticated: true,
     user: {
       ...fixtureUser,
@@ -99,28 +99,55 @@ it('loads the real dashboard contract using overview and activity, with no fabri
     },
   });
   await screen.findByRole('heading', { name: 'Master dashboard' });
-  await screen.findByText('[STAGING DEMO] Merchant 01');
+  await screen.findByText('Apex Retail Solutions');
   expect(
-    screen.getByText('8', { selector: '.dashboard-kpi-value strong' }),
+    screen.getByText('4,821', { selector: '.dashboard-kpi-value strong' }),
   ).toBeVisible();
-  expect(screen.queryByText('4,821')).not.toBeInTheDocument();
-  expect(screen.getByRole('note')).toHaveTextContent('Staging environment');
-  expect(
-    fixture.requests.filter((item) => item.path.startsWith('/super-admin/')),
-  ).toHaveLength(2);
+  expect(screen.getByText('Sample data')).toBeVisible();
+  expect(screen.queryByLabelText('Dashboard data')).not.toBeInTheDocument();
+  expect(screen.queryByRole('note')).not.toBeInTheDocument();
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+  await user.click(screen.getByRole('button', { name: 'Weekly' }));
+  expect(screen.getByText('$1.24M', { exact: true })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'V2 — Bento layout' }));
+  expect(
+    screen.getByRole('button', { name: 'V2 — Bento layout' }),
+  ).toHaveAttribute('aria-pressed', 'true');
   expect(document.querySelector('.admin-dashboard')).toHaveAttribute(
     'data-sidebar-collapsed',
     'true',
   );
+  expect(
+    screen.getByRole('group', { name: /Platform GMV chart/ }),
+  ).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Next risk alerts' }));
+  expect(screen.getByText('Sample risk alert 9')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Next merchant page' }));
-  await screen.findByText('[STAGING DEMO] Merchant 11');
-  await user.selectOptions(
-    screen.getByLabelText('Activity type'),
-    'REGISTERED',
+  await screen.findByText('Demo merchant 011');
+  await user.click(screen.getByRole('button', { name: 'V1 — List layout' }));
+  await act(() => fixture.router.navigate(-1));
+  expect(
+    screen.getByRole('button', { name: 'V2 — Bento layout' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  expect(
+    fixture.requests.some((item) => item.path.startsWith('/super-admin/')),
+  ).toBe(false);
+  expect(fixture.router.state.location.search).not.toContain('data=');
+});
+it('opens the Bento URL directly with fixed figures even for an empty historical date selection', async () => {
+  setup(
+    '/admin?view=bento&sidebar=collapsed&period=custom&from=2020-01-01&to=2020-01-02',
+    { authenticated: true, user: { ...fixtureUser, roles: ['SUPER_ADMIN'] } },
   );
-  await screen.findByText('No merchant activity for this period.');
+  expect(await screen.findByText('$1.24M', { exact: true })).toBeVisible();
+  expect(
+    screen.getByRole('button', { name: 'V2 — Bento layout' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Custom' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });
 it('validates and saves the authorized merchant profile through PATCH and refetches it', async () => {
   const fixture = setup('/merchant', { authenticated: true });
