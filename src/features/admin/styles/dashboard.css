@@ -1897,3 +1897,55 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.dashboard-reference .dashboard-quick-actions--bento {
+  padding-bottom: 18px;
+}
+.dashboard-reference .dashboard-quick-actions--bento .dashboard-quick-action {
+  line-height: 20px;
+}
+.dashboard-reference .dashboard-risk--bento {
+  padding-bottom: 18px;
+}
+.dashboard-reference .dashboard-risk--bento .dashboard-risk-list {
+  margin-top: 12px;
+}
+.dashboard-reference .dashboard-risk--bento .dashboard-risk-list > li {
+  min-height: 138px;
+}
+.dashboard-reference .dashboard-risk-footer {
+  min-height: 32px;
+}
+.dashboard-reference .dashboard-gmv-card h2 {
+  line-height: 20px;
+}
+.dashboard-reference .dashboard-gmv-value > strong {
+  line-height: 36px;
+}
+.dashboard-reference .dashboard-line-chart--reference {
+  margin-top: 0;
+}
+.dashboard-reference .dashboard-line-chart--reference svg text {
+  font-size: 17px;
+}
+.dashboard-reference .dashboard-donut-visual {
+  width: 220px;
+  max-width: 100%;
+}
+.dashboard-reference .dashboard-donut-legend button[aria-pressed='true'] {
+  background: transparent;
+}
+@media (min-width: 768px) {
+  .dashboard-reference .dashboard-payment--bento .dashboard-payment-donut {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+.dashboard-reference .dashboard-kpi-grid--bento .dashboard-kpi {
+  padding-bottom: 18px;
+}
+.dashboard-reference .dashboard-quick-actions--bento {
+  padding-bottom: 16px;
+}
+.dashboard-reference .dashboard-risk-footer {
+  padding-top: 0;
+}

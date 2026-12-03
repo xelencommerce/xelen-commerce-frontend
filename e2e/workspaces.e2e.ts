@@ -210,6 +210,22 @@ test('TOTP Super Admin uses fixed Figma figures and both layouts with zero dashb
   await page.getByRole('button', { name: 'Weekly', exact: true }).click();
   await expect(page).toHaveURL(/period=weekly/);
   await expect(page.getByText('$1.24M', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Custom', exact: true }).click();
+  const calendar = page.getByRole('dialog', { name: 'Choose date range' });
+  await calendar
+    .getByRole('button', { name: 'Previous month', exact: true })
+    .click();
+  await calendar
+    .getByRole('button', { name: 'Next month', exact: true })
+    .click();
+  await calendar.getByRole('button', { name: 'Clear', exact: true }).click();
+  const days = calendar.locator('button[data-outside="false"]');
+  await days.nth(0).click();
+  await days.nth(2).click();
+  await calendar.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(calendar).not.toBeVisible();
+  await expect(page).toHaveURL(/period=custom/);
+  await expect(page.getByText('$1.24M', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Next merchant page' }).click();
   await expect(
     page.getByRole('button', { name: 'Merchant page 2', exact: true }),
@@ -242,6 +258,19 @@ test('TOTP Super Admin uses fixed Figma figures and both layouts with zero dashb
     '32%',
   );
   await page.getByRole('button', { name: /Pending\s*142/ }).click();
+  const chart = page.getByRole('group', { name: /Platform GMV chart/ });
+  const activePoint = chart.locator('circle[tabindex="0"]');
+  const before = await activePoint.getAttribute('aria-label');
+  await activePoint.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(chart.locator('circle[tabindex="0"]')).toBeFocused();
+  expect(
+    await chart.locator('circle[tabindex="0"]').getAttribute('aria-label'),
+  ).not.toBe(before);
+  await page.keyboard.press('End');
+  await page
+    .getByRole('heading', { name: 'Master dashboard', exact: true })
+    .click();
   await verifyWorkspaceSizes(page);
   await page.getByRole('button', { name: 'Today', exact: true }).click();
   await page

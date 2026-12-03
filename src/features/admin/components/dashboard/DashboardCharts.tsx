@@ -20,8 +20,12 @@ export function GmvLineChart({
     ? 4500
     : Math.max(1, ...points.map((point) => point.value)) * 1.12;
   const coordinate = (index: number) => ({
-    x: 60 + (index / Math.max(1, points.length - 1)) * 620,
-    y: 200 - ((points[index]?.value ?? 0) / max) * 170,
+    x:
+      (reference ? 28 : 60) +
+      (index / Math.max(1, points.length - 1)) * (reference ? 692 : 620),
+    y:
+      (reference ? 310 : 200) -
+      ((points[index]?.value ?? 0) / max) * (reference ? 270 : 170),
   });
   let path = points
     .map(
@@ -51,7 +55,7 @@ export function GmvLineChart({
       }}
     >
       <svg
-        viewBox="0 0 720 238"
+        viewBox={reference ? '0 0 720 360' : '0 0 720 238'}
         role="group"
         aria-label="Platform GMV chart. Use arrow keys to inspect values."
       >
@@ -64,14 +68,18 @@ export function GmvLineChart({
         {[0, 1, 2, 3].map((step) => (
           <g key={step} aria-hidden="true">
             <line
-              x1="60"
-              x2="680"
-              y1={30 + (step * 170) / 3}
-              y2={30 + (step * 170) / 3}
+              x1={reference ? 28 : 60}
+              x2={reference ? 720 : 680}
+              y1={(reference ? 40 : 30) + (step * (reference ? 270 : 170)) / 3}
+              y2={(reference ? 40 : 30) + (step * (reference ? 270 : 170)) / 3}
               stroke="#e4e4e4"
               strokeDasharray="3 5"
             />
-            <text x="48" y={34 + (step * 170) / 3} textAnchor="end">
+            <text
+              x={reference ? 16 : 48}
+              y={(reference ? 44 : 34) + (step * (reference ? 270 : 170)) / 3}
+              textAnchor="end"
+            >
               {reference
                 ? new Intl.NumberFormat('en-US', {
                     notation: 'compact',
@@ -86,7 +94,7 @@ export function GmvLineChart({
         {points.length > 0 && (
           <>
             <path
-              d={`${path} L680,200 L60,200 Z`}
+              d={`${path} L${reference ? 720 : 680},${reference ? 310 : 200} L${reference ? 28 : 60},${reference ? 310 : 200} Z`}
               fill={`url(#${gradient})`}
               aria-hidden="true"
             />
@@ -147,9 +155,11 @@ export function GmvLineChart({
                 ].map((label, index) => (
                   <text
                     key={label}
-                    x={60 + (index * 620) / 6}
-                    y="228"
-                    textAnchor="middle"
+                    x={28 + (index * 692) / 6}
+                    y="350"
+                    textAnchor={
+                      index === 0 ? 'start' : index === 6 ? 'end' : 'middle'
+                    }
                     aria-hidden="true"
                   >
                     {label}
@@ -192,7 +202,7 @@ export function PaymentDonut({
 }) {
   const [selected, setSelected] = useState(0);
   const segment = segments[selected];
-  const radius = 66;
+  const radius = segments.some((item) => item.count !== undefined) ? 70 : 66;
   const circumference = 2 * Math.PI * radius;
   return (
     <div className="dashboard-payment-donut">
@@ -232,7 +242,7 @@ export function PaymentDonut({
                 }
                 strokeWidth={20}
                 strokeLinecap="round"
-                strokeDasharray={`${(item.value / 100) * circumference - 3} ${circumference}`}
+                strokeDasharray={`${Math.max(0, (item.value / 100) * circumference - (item.count === undefined ? 3 : 28))} ${circumference}`}
                 strokeDashoffset={(-before / 100) * circumference}
                 transform="rotate(-90 90 90)"
               />
