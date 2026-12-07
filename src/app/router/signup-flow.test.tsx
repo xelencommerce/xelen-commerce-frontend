@@ -77,7 +77,7 @@ it('registers pending, verifies email explicitly, enrolls a real QR contract, an
   expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await user.click(screen.getByRole('checkbox', { name: /I have saved/ }));
   await user.click(screen.getByRole('button', { name: 'Continue' }));
-  await screen.findByRole('heading', { name: 'Merchant' });
+  await screen.findByRole('heading', { name: 'Dashboard' });
   expect(
     fixture.requests.some(
       (item) =>

@@ -84,7 +84,7 @@ it('does not submit credentials if background restoration discovers an existing 
     release();
     await gate;
   });
-  await screen.findByRole('heading', { name: 'Merchant' });
+  await screen.findByRole('heading', { name: 'Dashboard' });
   expect(fixture.requests.some((item) => item.path === '/auth/register')).toBe(
     false,
   );
@@ -150,7 +150,7 @@ it('opens the Bento URL directly with fixed figures even for an empty historical
   );
 });
 it('validates and saves the authorized merchant profile through PATCH and refetches it', async () => {
-  const fixture = setup('/merchant', { authenticated: true });
+  const fixture = setup('/merchant/account', { authenticated: true });
   const user = userEvent.setup();
   await user.click(
     await screen.findByRole('button', { name: 'Save business profile' }),
@@ -189,7 +189,7 @@ it('validates and saves the authorized merchant profile through PATCH and refetc
 });
 it('requires explicit selection among multiple authorized merchants and clears the prior profile view', async () => {
   const member = fixtureUser.memberships[0]!;
-  const fixture = setup('/merchant', {
+  const fixture = setup('/merchant/account', {
     authenticated: true,
     user: {
       ...fixtureUser,

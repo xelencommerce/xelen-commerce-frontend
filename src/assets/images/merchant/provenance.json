@@ -1,0 +1,16 @@
+{
+  "fileKey": "AvbnG0nM6qLZGDXOtJkdmW",
+  "sourceNode": "1593:63599",
+  "source": "Authorized scale-1 Figma REST PNG export, 1440 x 5197",
+  "assets": {
+    "store-mark.png": { "crop": [316, 240, 372, 296] },
+    "instagram.png": { "crop": [740, 600, 760, 620] },
+    "tiktok.png": { "crop": [740, 640, 760, 660] },
+    "whatsapp.png": { "crop": [740, 720, 760, 740] },
+    "store-link-qr.svg": {
+      "source": "Generated locally with the existing backend QR encoder; no runtime dependency or backend endpoint",
+      "payload": "https://zellen.shop/apex-retail",
+      "purpose": "Explicitly labelled Figma sample store URL; not authenticator enrollment"
+    }
+  }
+}

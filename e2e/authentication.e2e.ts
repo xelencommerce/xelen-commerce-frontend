@@ -1,6 +1,20 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+async function openAccountMenu(page: Page) {
+  const mobile = await page
+    .getByRole('button', { name: 'Open merchant navigation' })
+    .isVisible();
+  if (mobile)
+    await page
+      .getByRole('button', { name: 'Open merchant navigation' })
+      .click();
+  const navigation = mobile
+    ? page.getByRole('dialog', { name: 'Merchant navigation' })
+    : page.locator('.md-sidebar');
+  await navigation.getByLabel('Your merchant account', { exact: true }).click();
+}
+
 import { totp, enterCode, inboxToken } from './helpers/auth';
 test.beforeEach(async ({ request }) => {
   // Maintenance route exists only in the guarded loopback xelen_test fixture server.
@@ -64,7 +78,7 @@ test('complete auth contracts, restoration, multi-tab rotation, revocation, and 
   await page.getByRole('checkbox', { name: /I have saved/ }).check();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(
-    page.getByRole('heading', { name: 'Merchant', exact: true }),
+    page.getByRole('heading', { name: 'Dashboard', exact: true }),
   ).toBeVisible();
   const refreshCookie = (await context.cookies()).find(
     (cookie) => cookie.name === 'xelen_refresh',
@@ -75,20 +89,21 @@ test('complete auth contracts, restoration, multi-tab rotation, revocation, and 
   ).toBe(0);
   await page.reload();
   await expect(
-    page.getByRole('heading', { name: 'Merchant', exact: true }),
+    page.getByRole('heading', { name: 'Dashboard', exact: true }),
   ).toBeVisible();
   const other = await context.newPage();
   await other.goto('/merchant');
   await expect(
-    other.getByRole('heading', { name: 'Merchant', exact: true }),
+    other.getByRole('heading', { name: 'Dashboard', exact: true }),
   ).toBeVisible();
   await Promise.all([page.reload(), other.reload()]);
   await expect(
-    page.getByRole('heading', { name: 'Merchant', exact: true }),
+    page.getByRole('heading', { name: 'Dashboard', exact: true }),
   ).toBeVisible();
   await expect(
-    other.getByRole('heading', { name: 'Merchant', exact: true }),
+    other.getByRole('heading', { name: 'Dashboard', exact: true }),
   ).toBeVisible();
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Log out', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Welcome back' }),
@@ -107,8 +122,9 @@ test('complete auth contracts, restoration, multi-tab rotation, revocation, and 
   await page.getByLabel('Recovery code', { exact: true }).fill(recoveryCode);
   await page.getByRole('button', { name: 'Verify', exact: true }).click();
   await expect(
-    page.getByRole('heading', { name: 'Merchant', exact: true }),
+    page.getByRole('heading', { name: 'Dashboard', exact: true }),
   ).toBeVisible();
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Log out', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Welcome back' }),
@@ -142,8 +158,9 @@ test('complete auth contracts, restoration, multi-tab rotation, revocation, and 
     await page.waitForTimeout(500);
   await enterCode(page, totp(secret));
   await expect(
-    page.getByRole('heading', { name: 'Merchant', exact: true }),
+    page.getByRole('heading', { name: 'Dashboard', exact: true }),
   ).toBeVisible();
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Log out all devices' }).click();
   await expect(
     page.getByRole('heading', { name: 'Welcome back' }),

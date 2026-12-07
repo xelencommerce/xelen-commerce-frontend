@@ -42,11 +42,14 @@ it('requires real password and MFA responses before entering a protected merchan
   await user.click(screen.getByLabelText('Digit 1 of 6'));
   await user.paste('123456');
   await user.click(screen.getByRole('button', { name: 'Verify' }));
-  await screen.findByRole('heading', { name: 'Merchant' });
+  await screen.findByRole('heading', { name: 'Dashboard' });
   expect(router.state.location.pathname).toBe('/merchant');
   expect(
     requests.some((item) => item.path === '/auth/me' && item.protected),
   ).toBe(true);
+  await user.click(
+    screen.getByText('Merchant', { selector: '.md-profile-text small' }),
+  );
   await user.click(screen.getByRole('button', { name: 'Log out' }));
   await screen.findByRole('heading', { name: 'Welcome back' });
   await waitFor(() =>

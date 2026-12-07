@@ -104,6 +104,13 @@ export const routeConfig: RouteObject[] = [
             path: '/admin/master-dashboard',
             element: <Navigate to={routes.admin} replace />,
           },
+          {
+            path: '/admin/merchant-dashboard',
+            lazy: async () => ({
+              Component: (await import('@/features/merchant'))
+                .MerchantOperatorPage,
+            }),
+          },
         ],
       },
       {
@@ -113,6 +120,13 @@ export const routeConfig: RouteObject[] = [
             path: routes.merchant,
             lazy: async () => ({
               Component: (await import('@/features/merchant')).MerchantPage,
+            }),
+          },
+          {
+            path: '/merchant/account',
+            lazy: async () => ({
+              Component: (await import('@/features/merchant'))
+                .MerchantAccountPage,
             }),
           },
         ],
