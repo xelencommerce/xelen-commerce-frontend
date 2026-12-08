@@ -23,6 +23,7 @@ export const routes = {
   checkEmail: '/forgot-password/check-email',
   resetPassword: '/reset-password',
   admin: '/admin',
+  adminMerchants: '/admin/merchants',
   merchant: '/merchant',
   customers: '/merchant/customers',
 } as const;

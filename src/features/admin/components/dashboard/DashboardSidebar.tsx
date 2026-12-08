@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import {
   ChevronDown,
   PanelLeft,
@@ -32,6 +32,7 @@ export function DashboardSidebar({
   profileName,
   profileActions,
   homeTo = '/__preview/super-admin/master-dashboard',
+  merchantsTo,
   onProfile,
 }: {
   collapsed: boolean;
@@ -42,6 +43,7 @@ export function DashboardSidebar({
   profileName?: string;
   profileActions?: ReactNode;
   homeTo?: string;
+  merchantsTo?: string;
   onProfile?: () => void;
 }) {
   const aside = useRef<HTMLElement>(null);
@@ -150,23 +152,37 @@ export function DashboardSidebar({
           </button>
         </div>
         <nav aria-label="Super Admin sections">
-          {navigation.map(({ label, icon: Icon }) => (
-            <button
-              key={label}
-              type="button"
-              className="dashboard-nav-item"
-              title={collapsed ? label : undefined}
-              aria-label={label}
-              aria-current={label === 'Dashboard' ? 'page' : undefined}
-              onClick={() => {
-                if (label === 'Dashboard') onClose();
-                else onUnavailable(label);
-              }}
-            >
-              <Icon size={24} strokeWidth={1.5} />
-              <span>{label}</span>
-            </button>
-          ))}
+          {navigation.map(({ label, icon: Icon }) =>
+            label === 'Dashboard' ||
+            (label === 'Merchant Management' && merchantsTo) ? (
+              <NavLink
+                key={label}
+                to={label === 'Dashboard' ? homeTo : merchantsTo!}
+                end={label === 'Dashboard'}
+                className="dashboard-nav-item"
+                title={collapsed ? label : undefined}
+                aria-label={label}
+                onClick={onClose}
+              >
+                <Icon size={24} strokeWidth={1.5} />
+                <span>{label}</span>
+              </NavLink>
+            ) : (
+              <button
+                key={label}
+                type="button"
+                className="dashboard-nav-item"
+                title={collapsed ? label : undefined}
+                aria-label={label}
+                onClick={() => {
+                  onUnavailable(label);
+                }}
+              >
+                <Icon size={24} strokeWidth={1.5} />
+                <span>{label}</span>
+              </button>
+            ),
+          )}
         </nav>
         <div className="dashboard-sidebar-bottom">
           <button

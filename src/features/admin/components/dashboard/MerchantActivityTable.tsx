@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ErrorState } from '@/components/feedback/ErrorState';
@@ -14,11 +15,13 @@ export function MerchantActivityTable({
   queryScope,
   live = false,
   protectedData = false,
+  allMerchantsTo,
 }: {
   source: Pick<DashboardDataSource, 'getActivity'>;
   queryScope: readonly unknown[];
   live?: boolean;
   protectedData?: boolean;
+  allMerchantsTo?: string;
   onView: (merchant: MerchantActivity) => void;
   onUnavailable: (title: string) => void;
 }) {
@@ -59,13 +62,19 @@ export function MerchantActivityTable({
     <DashboardCard className="dashboard-activity">
       <header className="dashboard-section-heading">
         <h2>Recent merchant activity</h2>
-        <button
-          type="button"
-          className="dashboard-text-button"
-          onClick={() => onUnavailable('Merchant management')}
-        >
-          View all merchants <ArrowRight size={24} strokeWidth={1.5} />
-        </button>
+        {allMerchantsTo ? (
+          <Link to={allMerchantsTo} className="dashboard-text-button">
+            View all merchants <ArrowRight size={24} strokeWidth={1.5} />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            className="dashboard-text-button"
+            onClick={() => onUnavailable('Merchant management')}
+          >
+            View all merchants <ArrowRight size={24} strokeWidth={1.5} />
+          </button>
+        )}
       </header>
       {live && (
         <div className="dashboard-table-filters">

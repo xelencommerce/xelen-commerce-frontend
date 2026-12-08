@@ -16,6 +16,7 @@ export function DashboardHeader({
   onViewChange,
   sample = false,
   greeting = 'Good morning, Olaf. Here’s your platform today.',
+  title = 'Master dashboard',
 }: {
   preset: DatePreset;
   range: DateRange;
@@ -28,6 +29,7 @@ export function DashboardHeader({
   onViewChange?: (view: 'v1' | 'bento') => void;
   sample?: boolean;
   greeting?: string;
+  title?: string;
 }) {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const closeCalendar = useCallback(() => setCalendarOpen(false), []);
@@ -46,7 +48,7 @@ export function DashboardHeader({
         </button>
         <div>
           <div className="dashboard-heading-row">
-            <h1>Master dashboard</h1>
+            <h1>{title}</h1>
             {sample && (
               <span
                 className="dashboard-sample-label"

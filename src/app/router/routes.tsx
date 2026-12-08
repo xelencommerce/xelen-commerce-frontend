@@ -105,6 +105,12 @@ export const routeConfig: RouteObject[] = [
             element: <Navigate to={routes.admin} replace />,
           },
           {
+            path: routes.adminMerchants,
+            lazy: async () => ({
+              Component: (await import('@/features/admin')).MerchantListPage,
+            }),
+          },
+          {
             path: '/admin/merchant-dashboard',
             lazy: async () => ({
               Component: (await import('@/features/merchant'))
