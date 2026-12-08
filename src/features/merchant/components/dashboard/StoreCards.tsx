@@ -21,6 +21,7 @@ import {
 } from '../../data/dashboard-fixtures';
 import { Badge, MerchantButton, MerchantCard, Trend } from './Primitives';
 import type { SampleAction } from '../../types/dashboard';
+import { ChangePlanDialog } from './ChangePlanDialog';
 export function ChannelIcon({ name }: { name: string }) {
   const asset =
     name === 'instagram'
@@ -58,63 +59,76 @@ export function BusinessSummary({
   onAction: SampleAction;
   readOnly: boolean;
 }) {
+  const [planOpen, setPlanOpen] = useState(false);
+  const closePlan = useCallback(() => setPlanOpen(false), []);
   return (
-    <MerchantCard className="md-business-card">
-      <div className="md-business-top">
-        <img
-          src={storeMark}
-          width={56}
-          height={56}
-          alt="Apex Retail sample store"
+    <>
+      <MerchantCard className="md-business-card">
+        <div className="md-business-top">
+          <img
+            src={storeMark}
+            width={56}
+            height={56}
+            alt="Apex Retail sample store"
+          />
+          <div>
+            <h2>
+              {sampleBusiness.name}
+              <Badge tone="positive">Verified</Badge>
+            </h2>
+            <p>
+              Account ID: {sampleBusiness.accountId} · {sampleBusiness.industry}
+            </p>
+          </div>
+          <MerchantButton disabled={readOnly} onClick={() => setPlanOpen(true)}>
+            <Diamond size={20} />
+            Subscription
+          </MerchantButton>
+        </div>
+        <dl className="md-subscription">
+          <div>
+            <dt>Current plan</dt>
+            <dd>
+              <span className="md-subscription-plan">
+                <Diamond size={20} />
+                {sampleBusiness.plan}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Subscription status</dt>
+            <dd>
+              <span className="md-status-dot" />
+              {sampleBusiness.status}
+            </dd>
+          </div>
+          <div>
+            <dt>Billing period</dt>
+            <dd>{sampleBusiness.billing}</dd>
+          </div>
+          <div>
+            <dt>Subscription start</dt>
+            <dd>{sampleBusiness.start}</dd>
+          </div>
+          <div>
+            <dt>Next renewal</dt>
+            <dd>{sampleBusiness.renewal}</dd>
+          </div>
+        </dl>
+      </MerchantCard>
+      {planOpen && (
+        <ChangePlanDialog
+          onClose={closePlan}
+          onReview={(plan) => {
+            closePlan();
+            onAction(
+              'Plan selection',
+              `You selected the ${plan} sample plan. Billing is not connected, and your subscription has not changed.`,
+            );
+          }}
         />
-        <div>
-          <h2>
-            {sampleBusiness.name}
-            <Badge tone="positive">Verified</Badge>
-          </h2>
-          <p>
-            Account ID: {sampleBusiness.accountId} · {sampleBusiness.industry}
-          </p>
-        </div>
-        <MerchantButton
-          disabled={readOnly}
-          onClick={() => onAction('Subscription')}
-        >
-          <Diamond size={20} />
-          Subscription
-        </MerchantButton>
-      </div>
-      <dl className="md-subscription">
-        <div>
-          <dt>Current plan</dt>
-          <dd>
-            <span className="md-subscription-plan">
-              <Diamond size={20} />
-              {sampleBusiness.plan}
-            </span>
-          </dd>
-        </div>
-        <div>
-          <dt>Subscription status</dt>
-          <dd>
-            <span className="md-status-dot" />
-            {sampleBusiness.status}
-          </dd>
-        </div>
-        <div>
-          <dt>Billing period</dt>
-          <dd>{sampleBusiness.billing}</dd>
-        </div>
-        <div>
-          <dt>Subscription start</dt>
-          <dd>{sampleBusiness.start}</dd>
-        </div>
-        <div>
-          <dt>Next renewal</dt>
-          <dd>{sampleBusiness.renewal}</dd>
-        </div>
-      </dl>
-    </MerchantCard>
+      )}
+    </>
   );
 }
 export function StoreLinkCard({

@@ -24,4 +24,5 @@ export const routes = {
   resetPassword: '/reset-password',
   admin: '/admin',
   merchant: '/merchant',
+  customers: '/merchant/customers',
 } as const;

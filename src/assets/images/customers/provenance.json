@@ -1,0 +1,18 @@
+{
+  "fileKey": "AvbnG0nM6qLZGDXOtJkdmW",
+  "retrievedOn": "2026-12-07",
+  "assets": [
+    {
+      "file": "emma-wilson.png",
+      "nodeId": "1752:12846",
+      "description": "Original Figma avatar node rendered at 2x (80 × 80); image fill 693f1982a82096f7d3fbf1d62c57c71091e83c56.",
+      "sha256": "617f9434236c0334e169e9d63eab28bb71e5730679677c5926107c67281886e4"
+    },
+    {
+      "file": "clv-chart.svg",
+      "nodeId": "1752:12898",
+      "description": "Original CLV chart SVG with its original paths and labels.",
+      "sha256": "4cca94db876ee6fe0afd10bbb97114cf5a0f79c489a3e47c0b07f8d47fe27a18"
+    }
+  ]
+}

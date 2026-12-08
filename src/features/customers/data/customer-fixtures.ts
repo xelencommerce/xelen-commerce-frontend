@@ -1,0 +1,273 @@
+import type {
+  Customer,
+  CustomerNote,
+  CustomerSegment,
+  Purchase,
+} from '../types/customer';
+
+const referenceCustomers: Customer[] = [
+  {
+    id: 'CUS-10480',
+    name: 'Sarah Johnson',
+    email: 'sarah.j@email.com',
+    phone: '(917) 339-6416',
+    location: 'Portland, OR',
+    segments: ['High Value'],
+    firstPurchase: '2026-01-12',
+    lastPurchase: '2027-07-28',
+    orders: 12,
+    spendCents: 184723,
+  },
+  {
+    id: 'CUS-10481',
+    name: 'Mike Chen',
+    email: 'mike.chen@email.com',
+    phone: '(503) 338-2573',
+    location: 'Seattle, WA',
+    segments: ['Repeat Buyer'],
+    firstPurchase: '2026-03-05',
+    lastPurchase: '2027-07-25',
+    orders: 8,
+    spendCents: 92345,
+  },
+  {
+    id: 'CUS-10483',
+    name: 'Emma Williams',
+    email: 'emma.w@email.com',
+    phone: '(602) 309-9604',
+    location: 'Austin, TX',
+    segments: ['Portland Metro'],
+    firstPurchase: '2026-06-18',
+    lastPurchase: '2027-07-27',
+    orders: 5,
+    spendCents: 61290,
+  },
+  {
+    id: 'CUS-10484',
+    name: 'Alex Rivera',
+    email: 'alex.r@email.com',
+    phone: '(843) 461-5941',
+    location: 'Denver, CO',
+    segments: ['Early Adopter'],
+    firstPurchase: '2026-02-22',
+    lastPurchase: '2027-07-20',
+    orders: 3,
+    spendCents: 34567,
+  },
+  {
+    id: 'CUS-10485',
+    name: 'Lisa Park',
+    email: 'lisa.park@email.com',
+    phone: '(214) 390-8650',
+    location: 'Chicago, IL',
+    segments: ['Custom'],
+    firstPurchase: '2025-09-10',
+    lastPurchase: '2027-07-26',
+    orders: 15,
+    spendCents: 245680,
+  },
+  {
+    id: 'CUS-10486',
+    name: 'Nina Patel',
+    email: 'nina.p@email.com',
+    phone: '(256) 289-9707',
+    location: 'Miami, FL',
+    segments: ['High Value'],
+    firstPurchase: '2026-11-30',
+    lastPurchase: '2027-07-22',
+    orders: 2,
+    spendCents: 17850,
+  },
+  {
+    id: 'CUS-10487',
+    name: 'David Kim',
+    email: 'david.k@email.com',
+    phone: '(830) 556-6651',
+    location: 'San Jose, CA',
+    segments: ['Repeat Buyer'],
+    firstPurchase: '2026-04-14',
+    lastPurchase: '2027-07-24',
+    orders: 7,
+    spendCents: 89133,
+  },
+  {
+    id: 'CUS-10488',
+    name: 'Rachel Green',
+    email: 'rachel.g@email.com',
+    phone: '(907) 248-8330',
+    location: 'Boston, MA',
+    segments: ['High Value'],
+    firstPurchase: '2026-07-01',
+    lastPurchase: '2027-07-18',
+    orders: 4,
+    spendCents: 53420,
+  },
+  {
+    id: 'CUS-10489',
+    name: 'Tom Bradley',
+    email: 'tom.b@email.com',
+    phone: '(617) 623-2338',
+    location: 'Nashville, TN',
+    segments: ['Portland Metro'],
+    firstPurchase: '2026-08-19',
+    lastPurchase: '2027-07-15',
+    orders: 6,
+    spendCents: 75690,
+  },
+  {
+    id: 'CUS-10490',
+    name: 'James Wilson',
+    email: 'james.w@email.com',
+    phone: '(347) 438-7215',
+    location: 'Phoenix, AZ',
+    segments: ['Early Adopter'],
+    firstPurchase: '2025-12-03',
+    lastPurchase: '2027-07-28',
+    orders: 9,
+    spendCents: 123456,
+  },
+  {
+    id: 'CUS-10482',
+    name: 'Emma Wilson',
+    email: 'emma.wilson@email.com',
+    phone: '+1 (503) 555-0147',
+    location: 'London, UK',
+    segments: ['High Value', 'Repeat Buyer', 'Portland Metro', 'Early Adopter'],
+    firstPurchase: '2026-01-12',
+    lastPurchase: '2027-07-28',
+    orders: 14,
+    spendCents: 248150,
+    referenceProfile: true,
+  },
+];
+
+/** Fixed Figma presentation data. Additional records are explicitly named samples for pagination. */
+export const customerFixtures: Customer[] = [
+  ...referenceCustomers,
+  ...Array.from({ length: 1185 }, (_, index): Customer => {
+    const source = referenceCustomers[index % 10]!;
+    return {
+      ...source,
+      id: `SAMPLE-${index + 12}`,
+      name: `Sample customer ${index + 12}`,
+      email: `customer${index + 12}@example.invalid`,
+      segments: [...source.segments],
+    };
+  }),
+];
+export const initialSegments: CustomerSegment[] = [
+  {
+    id: 'high-value',
+    name: 'High Value',
+    rule: 'Spent over',
+    value: '122',
+    referenceCount: 17,
+  },
+];
+export const segmentNames = [
+  'High Value',
+  'Repeat Buyer',
+  'Portland Metro',
+  'Early Adopter',
+  'Custom',
+];
+export const referenceNotes: CustomerNote[] = [
+  {
+    id: 'note-1',
+    text: 'VIP customer — prefers eco-friendly packaging. Approved for early access to new product launches. Last contacted regarding loyalty program upgrade on Jul 15, 2027.',
+    author: 'Olaf Rivera',
+    date: '2027-07-15',
+  },
+  {
+    id: 'note-2',
+    text: 'Elite client — favors sustainable packaging options. Granted exclusive access to upcoming product releases. Most recent communication about loyalty program enhancement was on August 10, 2027.',
+    author: 'Olaf Rivera',
+    date: '2027-07-15',
+  },
+];
+export const membershipHistory = [
+  {
+    added: true,
+    segment: 'High Value',
+    detail:
+      'By Sarah Adams on 15 Mar 2027 • Customer exceeded $2,000 lifetime spend threshold',
+  },
+  {
+    added: true,
+    segment: 'Repeat Buyer',
+    detail: 'By Sarah Adams on 15 Mar 2027 • Auto-assigned after 5th purchase',
+  },
+  {
+    added: true,
+    segment: 'Early Adopter',
+    detail:
+      'By Marcus V. on 22 Jan 2027 • Purchased within first week of store launch',
+  },
+  {
+    added: false,
+    segment: 'New Customer',
+    detail:
+      'By System on 15 Mar 2027 • Auto-removed after qualifying as Repeat Buyer',
+  },
+  {
+    added: true,
+    segment: 'Portland Metro',
+    detail:
+      'By David Kim on 12 Jan 2026 • Location-based segment, assigned at registration',
+  },
+  {
+    added: true,
+    segment: 'New Customer',
+    detail: 'By System on 12 Jan 2026 • Auto-assigned on first purchase',
+  },
+];
+export const referencePurchases: Purchase[] = [
+  {
+    id: 'ORD-3847',
+    date: '2027-07-28',
+    items: 3,
+    cents: 24597,
+    payment: 'Pending',
+    status: 'Delivered',
+  },
+  {
+    id: 'ORD-3621',
+    date: '2027-07-15',
+    items: 1,
+    cents: 8999,
+    payment: 'Paid',
+    status: 'Delivered',
+  },
+  {
+    id: 'ORD-3398',
+    date: '2027-06-30',
+    items: 2,
+    cents: 16750,
+    payment: 'Paid',
+    status: 'Returned',
+  },
+  {
+    id: 'ORD-3201',
+    date: '2027-06-12',
+    items: 4,
+    cents: 31200,
+    payment: 'Paid',
+    status: 'Delivered',
+  },
+  {
+    id: 'ORD-2987',
+    date: '2027-05-28',
+    items: 1,
+    cents: 5499,
+    payment: 'Paid',
+    status: 'Delivered',
+  },
+  ...Array.from({ length: 9 }, (_, index): Purchase => ({
+    id: `SAMPLE-ORDER-${index + 6}`,
+    date: '2027-05-12',
+    items: 1,
+    cents: 5499,
+    payment: 'Paid',
+    status: 'Delivered',
+  })),
+];

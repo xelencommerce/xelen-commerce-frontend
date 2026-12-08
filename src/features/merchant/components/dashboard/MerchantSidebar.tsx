@@ -85,24 +85,41 @@ export function MerchantSidebar({
           <LayoutGrid size={22} />
           <span>Dashboard</span>
         </NavLink>
-        {navigation.map(({ label, icon: Icon, badge }) => (
-          <button
-            key={label}
-            type="button"
-            className="md-nav-item"
-            disabled={readOnly}
-            onClick={() => {
-              onMobileClose();
-              onAction(label);
-            }}
-            title={collapsed ? label : undefined}
-            aria-label={label}
-          >
-            <Icon size={22} />
-            <span>{label}</span>
-            {badge && <span className="md-nav-count">{badge}</span>}
-          </button>
-        ))}
+        {navigation.map(({ label, icon: Icon, badge }) =>
+          label === 'Customer Management' ? (
+            <NavLink
+              key={label}
+              to={
+                readOnly
+                  ? '/admin/merchant-dashboard/customers'
+                  : '/merchant/customers'
+              }
+              className="md-nav-item"
+              onClick={onMobileClose}
+              title={collapsed ? label : undefined}
+            >
+              <Icon size={22} />
+              <span>{label}</span>
+            </NavLink>
+          ) : (
+            <button
+              key={label}
+              type="button"
+              className="md-nav-item"
+              disabled={readOnly}
+              onClick={() => {
+                onMobileClose();
+                onAction(label);
+              }}
+              title={collapsed ? label : undefined}
+              aria-label={label}
+            >
+              <Icon size={22} />
+              <span>{label}</span>
+              {badge && <span className="md-nav-count">{badge}</span>}
+            </button>
+          ),
+        )}
       </nav>
       <div className="md-sidebar-bottom">
         <button

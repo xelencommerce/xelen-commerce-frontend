@@ -111,6 +111,29 @@ export const routeConfig: RouteObject[] = [
                 .MerchantOperatorPage,
             }),
           },
+          {
+            path: '/admin/merchant-dashboard/customers',
+            lazy: async () => ({
+              Component: (await import('@/features/customers'))
+                .OperatorCustomersLayout,
+            }),
+            children: [
+              {
+                index: true,
+                lazy: async () => ({
+                  Component: (await import('@/features/customers'))
+                    .CustomerListPage,
+                }),
+              },
+              {
+                path: ':customerId',
+                lazy: async () => ({
+                  Component: (await import('@/features/customers'))
+                    .CustomerProfilePage,
+                }),
+              },
+            ],
+          },
         ],
       },
       {
@@ -128,6 +151,28 @@ export const routeConfig: RouteObject[] = [
               Component: (await import('@/features/merchant'))
                 .MerchantAccountPage,
             }),
+          },
+          {
+            path: routes.customers,
+            lazy: async () => ({
+              Component: (await import('@/features/customers')).CustomersLayout,
+            }),
+            children: [
+              {
+                index: true,
+                lazy: async () => ({
+                  Component: (await import('@/features/customers'))
+                    .CustomerListPage,
+                }),
+              },
+              {
+                path: ':customerId',
+                lazy: async () => ({
+                  Component: (await import('@/features/customers'))
+                    .CustomerProfilePage,
+                }),
+              },
+            ],
           },
         ],
       },
