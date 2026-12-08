@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { ArrowDownUp, ListFilter, Search, UsersRound, X } from 'lucide-react';
 import { useCustomers } from '../lib/customer-context';
 import { useCustomerWorkspace } from '../lib/use-customer-workspace';
@@ -351,7 +351,15 @@ export function CustomerListPage() {
                       onChange={(value) => toggle(customer.id, value)}
                     />
                   </td>
-                  <td>{customer.name}</td>
+                  <td>
+                    <Link
+                      className="customer-name-link"
+                      to={`${basePath}/${encodeURIComponent(customer.id)}`}
+                      state={{ from }}
+                    >
+                      {customer.name}
+                    </Link>
+                  </td>
                   <td>{customer.email}</td>
                   <td>{customer.phone}</td>
                   <td>{customer.location}</td>

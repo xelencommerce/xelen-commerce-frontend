@@ -137,15 +137,14 @@ it('offers local segment editing and rejects claims of email delivery', async ()
     fixture.requests.every((request) => request.path.startsWith('/auth/')),
   ).toBe(true);
 });
-it('navigates to the correct customer and reproduces the reference profile, history and local notes', async () => {
+it('opens the customer name link with the keyboard and preserves the list filters when returning', async () => {
   const fixture = setup('/merchant/customers?q=Emma+Wilson');
   await screen.findByText('Emma Wilson');
   const user = userEvent.setup();
-  await user.click(
-    screen.getByRole('button', { name: 'Actions for Emma Wilson' }),
-  );
-  expect(screen.getByRole('menuitem', { name: 'View' })).toHaveFocus();
-  await user.click(screen.getByRole('menuitem', { name: 'View' }));
+  const profileLink = screen.getByRole('link', { name: 'Emma Wilson' });
+  expect(profileLink).toHaveAttribute('href', '/merchant/customers/CUS-10482');
+  profileLink.focus();
+  await user.keyboard('{Enter}');
   await screen.findByRole('heading', { name: 'Customer Details' });
   expect(screen.getByText('emma.wilson@email.com')).toBeVisible();
   expect(screen.getByText('$4,827.50')).toBeVisible();

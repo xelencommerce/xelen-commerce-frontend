@@ -299,10 +299,15 @@ test('Super Admin can review customers through a separate read-only operator rou
   await expect(
     page.getByRole('button', { name: 'Segments', exact: true }),
   ).toBeDisabled();
-  await page
-    .getByRole('button', { name: 'Actions for Emma Wilson', exact: true })
-    .click();
-  await page.getByRole('menuitem', { name: 'View', exact: true }).click();
+  const profileLink = page.getByRole('link', {
+    name: 'Emma Wilson',
+    exact: true,
+  });
+  await expect(profileLink).toHaveAttribute(
+    'href',
+    '/admin/merchant-dashboard/customers/CUS-10482',
+  );
+  await profileLink.click();
   await expect(
     page.getByRole('heading', { name: 'Customer Details', exact: true }),
   ).toBeVisible();
@@ -313,6 +318,10 @@ test('Super Admin can review customers through a separate read-only operator rou
     path: `test-results/customer-operator-${info.project.name}.png`,
     fullPage: true,
   });
+  await page.getByRole('link', { name: 'Go back', exact: true }).click();
+  await expect(
+    page.getByRole('textbox', { name: 'Search customers', exact: true }),
+  ).toHaveValue('Emma Wilson');
   await page.goto('/admin/merchant-dashboard?type=digital');
   await expect(
     page.getByRole('heading', { name: 'Dashboard', exact: true }),
