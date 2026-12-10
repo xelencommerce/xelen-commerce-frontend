@@ -28,6 +28,13 @@ function setup() {
     refresh: vi.fn().mockResolvedValue(authenticated),
     logout: vi.fn().mockResolvedValue({ status: 'SIGNED_OUT' as const }),
     login: vi.fn().mockResolvedValue(challenge),
+    acceptAdminSetup: vi.fn().mockResolvedValue(challenge),
+    setup: vi.fn().mockResolvedValue({
+      status: 'ENROLLMENT_PENDING' as const,
+      otpauthUri: 'otpauth://totp/fixture?secret=JBSWY3DPEHPK3PXP',
+      qrCodeDataUrl: 'data:image/png;base64,fixture',
+      expiresIn: 590,
+    }),
     register: vi.fn().mockResolvedValue({
       status: 'REQUEST_ACCEPTED',
       message: 'Accepted',
@@ -50,6 +57,83 @@ beforeEach(() => {
   installBrowserLock();
 });
 describe('authentication session coordination', () => {
+  it('refuses administrator setup in an authenticated browser and discards late accepted challenges after logout', async () => {
+    const { session, api } = setup();
+    await session.restore();
+    await expect(
+      session.acceptAdminSetup('setup-capability', {
+        password: 'private-password',
+      }),
+    ).rejects.toMatchObject({ code: 'SESSION_EXISTS' });
+    expect(api.acceptAdminSetup).not.toHaveBeenCalled();
+    await session.logout();
+    let resolve!: (value: typeof challenge) => void;
+    api.acceptAdminSetup.mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
+    const acceptance = session.acceptAdminSetup('setup-capability', {
+      password: 'private-password',
+    });
+    await vi.waitFor(() =>
+      expect(api.acceptAdminSetup).toHaveBeenCalledTimes(1),
+    );
+    const logout = session.logout();
+    resolve(challenge);
+    await expect(acceptance).rejects.toMatchObject({ code: 'SESSION_EXISTS' });
+    await logout;
+    expect(session.getSnapshot().flow).toBeUndefined();
+    expect(session.getAccessToken()).toBeUndefined();
+    expect(JSON.stringify(session.getSnapshot())).not.toContain(
+      'private-password',
+    );
+  });
+  it('does not accept a different administrator invitation while server revocation is pending', async () => {
+    const { session, api } = setup();
+    await session.restore();
+    api.logout.mockRejectedValueOnce(new ApiError('Unavailable', 'network'));
+    await expect(session.logout()).rejects.toThrow();
+    expect(session.getSnapshot().logoutPending).toBe(true);
+    await expect(
+      session.acceptAdminSetup('setup-capability', {
+        password: 'private-password',
+      }),
+    ).rejects.toMatchObject({ code: 'SIGN_OUT_REQUIRED' });
+    expect(api.acceptAdminSetup).not.toHaveBeenCalled();
+  });
+  it('does not attach a superseded enrollment QR to a newer setup challenge', async () => {
+    const { session, api } = setup();
+    api.refresh.mockRejectedValue(new ApiError('Anonymous', 'http', 401));
+    await session.restore();
+    await session.acceptAdminSetup('first-capability', {
+      password: 'private-password',
+    });
+    let resolve!: (value: Awaited<ReturnType<typeof api.setup>>) => void;
+    api.setup.mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
+    const first = session.setupEnrollment();
+    await session.acceptAdminSetup('second-capability', {
+      password: 'another-password',
+    });
+    const second = session.setupEnrollment();
+    await second;
+    const current = session.getEnrollment();
+    resolve({
+      status: 'ENROLLMENT_PENDING',
+      otpauthUri: 'otpauth://totp/old',
+      qrCodeDataUrl: 'data:image/png;base64,old',
+      expiresIn: 500,
+    });
+    await first;
+    expect(session.getEnrollment()).toEqual(current);
+    expect(session.getEnrollment()?.otpauthUri).not.toBe('otpauth://totp/old');
+  });
   it('single-flights restoration and never persists credentials', async () => {
     const { session, api } = setup();
     await Promise.all([

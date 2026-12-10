@@ -16,6 +16,8 @@ const getPaths = new Set([
   ].map((section) => `super-admin/dashboard/${section}`),
 ]);
 const postPaths = new Set([
+  'auth/admin-setup/context',
+  'auth/admin-setup/accept',
   'auth/register',
   'auth/verify-email',
   'auth/verify-email/resend',

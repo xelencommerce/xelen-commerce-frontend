@@ -24,3 +24,5 @@ export {
 export { useAuth } from './hooks/use-auth';
 
 export type { CurrentUser } from './types/api';
+
+export { AdminSetupPage } from './pages/AdminSetupPage';

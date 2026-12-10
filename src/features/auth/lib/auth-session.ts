@@ -2,7 +2,13 @@ import type { QueryClient } from '@tanstack/react-query';
 import { ApiError, toApiError } from '@/lib/api/api-error';
 import type { AuthenticationTransport } from '@/lib/api/client';
 import { authApi } from '../services/auth-api';
-import type { Challenge, CurrentUser, Enrollment, Factor } from '../types/api';
+import type {
+  Challenge,
+  CurrentUser,
+  Enrollment,
+  Factor,
+  AdminSetupValues,
+} from '../types/api';
 import type { LoginValues } from '../schemas/auth-schemas';
 import type { SignupValues } from '../schemas/signup-schemas';
 import { readRegistrationId, saveRegistrationId } from './registration-storage';
@@ -171,6 +177,8 @@ export class AuthSession implements AuthenticationTransport {
     this.csrf = undefined;
     this.expiresAt = 0;
     this.userId = undefined;
+    this.flowVersion++;
+    this.setupPromise = undefined;
     this.challenge = undefined;
     this.enrollment = undefined;
     this.recoveryCodes = [];
@@ -202,6 +210,7 @@ export class AuthSession implements AuthenticationTransport {
   }
   clearFlow() {
     this.flowVersion++;
+    this.setupPromise = undefined;
     this.challenge = undefined;
     this.enrollment = undefined;
     this.recoveryCodes = [];
@@ -293,6 +302,8 @@ export class AuthSession implements AuthenticationTransport {
     return this.claimPromise;
   }
   private setChallenge(challenge: Challenge) {
+    this.flowVersion++;
+    this.setupPromise = undefined;
     this.preloadWorkspaces();
     this.challenge = challenge;
     this.enrollment = undefined;
@@ -321,6 +332,48 @@ export class AuthSession implements AuthenticationTransport {
       );
     }
     return this.challenge.challengeToken;
+  }
+  async acceptAdminSetup(token: string, values: AdminSetupValues) {
+    await this.ensureAnonymous();
+    if (this.pendingLogout() || this.revoking)
+      throw new ApiError(
+        'Complete sign-out before continuing setup.',
+        'http',
+        409,
+        'SIGN_OUT_REQUIRED',
+      );
+    const generation = this.generation();
+    const version = this.flowVersion;
+    await this.cookieOperation(async () => {
+      if (generation !== this.generation() || this.view.status !== 'anonymous')
+        throw new ApiError(
+          'Your session changed. Try again.',
+          'http',
+          409,
+          'SESSION_EXISTS',
+        );
+      if (this.pendingLogout() || this.revoking)
+        throw new ApiError(
+          'Complete sign-out before continuing setup.',
+          'http',
+          409,
+          'SIGN_OUT_REQUIRED',
+        );
+      const result = await this.api.acceptAdminSetup(token, values);
+      if (
+        generation !== this.generation() ||
+        version !== this.flowVersion ||
+        this.token
+      )
+        throw new ApiError(
+          'Your session changed. Reopen your invitation.',
+          'http',
+          409,
+          'SESSION_EXISTS',
+        );
+      this.clearRegistration();
+      this.setChallenge(result);
+    });
   }
   async login(values: LoginValues) {
     await this.ensureAnonymous();
@@ -355,8 +408,14 @@ export class AuthSession implements AuthenticationTransport {
         'SMS_UNAVAILABLE',
       );
     const generation = this.generation();
+    const version = this.flowVersion;
     const result = await this.api.challenge(this.flowToken(), method, phone);
-    if (generation !== this.generation() || !this.view.flow) return;
+    if (
+      generation !== this.generation() ||
+      version !== this.flowVersion ||
+      !this.view.flow
+    )
+      return;
     this.enrollment = undefined;
     this.update({
       hasEnrollment: false,
@@ -374,10 +433,16 @@ export class AuthSession implements AuthenticationTransport {
     if (this.enrollment) return Promise.resolve();
     if (this.setupPromise) return this.setupPromise;
     const generation = this.generation();
-    this.setupPromise = this.api
+    const version = this.flowVersion;
+    const pending = this.api
       .setup(this.flowToken())
       .then((result) => {
-        if (generation !== this.generation() || !this.view.flow) return;
+        if (
+          generation !== this.generation() ||
+          version !== this.flowVersion ||
+          !this.view.flow
+        )
+          return;
         this.enrollment = result;
         this.update({
           hasEnrollment: true,
@@ -392,9 +457,10 @@ export class AuthSession implements AuthenticationTransport {
         });
       })
       .finally(() => {
-        this.setupPromise = undefined;
+        if (this.setupPromise === pending) this.setupPromise = undefined;
       });
-    return this.setupPromise;
+    this.setupPromise = pending;
+    return pending;
   }
   getEnrollment() {
     return this.enrollment;

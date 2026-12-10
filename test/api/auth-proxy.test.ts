@@ -8,6 +8,49 @@ const settings = {
   VERCEL: '1',
 };
 describe('same-origin auth proxy', () => {
+  it('allows only the two exact administrator capability POST routes', async () => {
+    const upstream = vi
+      .fn<typeof fetch>()
+      .mockImplementation(() =>
+        Promise.resolve(Response.json({ success: true, data: {} })),
+      );
+    for (const path of ['context', 'accept']) {
+      const response = await proxyAuthentication(
+        new Request(
+          'https://app.example.test/api/v1/auth/admin-setup/' + path,
+          {
+            method: 'POST',
+            headers: {
+              Origin: 'https://app.example.test',
+              'Content-Type': 'application/json',
+            },
+            body: '{}',
+          },
+        ),
+        settings,
+        upstream,
+      );
+      expect(response.status).toBe(200);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+    }
+    for (const [method, path] of [
+      ['GET', 'context'],
+      ['POST', 'resend'],
+      ['POST', 'provision'],
+      ['PATCH', 'accept'],
+    ] as const) {
+      const response = await proxyAuthentication(
+        new Request(
+          'https://app.example.test/api/v1/auth/admin-setup/' + path,
+          { method },
+        ),
+        settings,
+        upstream,
+      );
+      expect(response.status).toBe(404);
+    }
+    expect(upstream).toHaveBeenCalledTimes(2);
+  });
   it('forwards approved dashboard parameters and scoped profile PATCH without opening other business routes', async () => {
     const upstream = vi
       .fn<typeof fetch>()

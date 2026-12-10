@@ -73,6 +73,7 @@ export function fixtureHttpError(
 }
 export function installAuthFixture(
   options: {
+    adminSetup?: 'CREATE' | 'CONFIRM';
     authenticated?: boolean;
     waitForRestore?: () => Promise<void>;
     registration?: boolean;
@@ -102,6 +103,7 @@ export function installAuthFixture(
       updatedAt: string;
     }
   >();
+  let adminAccepted = false;
   let registered = options.registration ?? false;
   let verified = false;
   let claimed = false;
@@ -148,6 +150,24 @@ export function installAuthFixture(
       if (!authenticated)
         throw fixtureHttpError(config, 401, 'AUTHENTICATION_REQUIRED');
       data = issue();
+    } else if (path === '/auth/admin-setup/context') {
+      if (!options.adminSetup || adminAccepted)
+        throw fixtureHttpError(config, 401, 'INVALID_ADMIN_SETUP');
+      data = {
+        maskedEmail: 'a•••@example.test',
+        passwordAction: options.adminSetup,
+        expiresIn: 86000,
+      };
+    } else if (path === '/auth/admin-setup/accept') {
+      if (!options.adminSetup || adminAccepted)
+        throw fixtureHttpError(config, 401, 'INVALID_ADMIN_SETUP');
+      adminAccepted = true;
+      data = {
+        status: 'MFA_ENROLLMENT_REQUIRED',
+        challengeToken: 'c'.repeat(43),
+        expiresIn: 600,
+        availableMethods: ['TOTP'],
+      };
     } else if (path === '/auth/me') {
       if (!authenticated)
         throw fixtureHttpError(config, 401, 'AUTHENTICATION_REQUIRED');

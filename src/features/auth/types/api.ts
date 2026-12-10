@@ -90,3 +90,14 @@ export const authKeys = {
   registration: (id: string | undefined) =>
     ['auth', 'registration', id] as const,
 };
+
+export const adminSetupContextSchema = z.object({
+  maskedEmail: z.string(),
+  passwordAction: z.enum(['CREATE', 'CONFIRM']),
+  expiresIn: z.number().positive(),
+});
+export type AdminSetupContext = z.infer<typeof adminSetupContextSchema>;
+export interface AdminSetupValues {
+  password: string;
+  confirmPassword?: string;
+}

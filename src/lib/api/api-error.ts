@@ -59,6 +59,13 @@ export function toApiError(error: unknown): ApiError {
   return new ApiError('An unexpected request error occurred.', 'unknown');
 }
 const messages: Record<string, string> = {
+  SIGN_OUT_REQUIRED: 'Complete sign-out before continuing setup.',
+  INVALID_ADMIN_SETUP:
+    'This setup link cannot be used. Check your password or ask the authorized operator for a new invitation.',
+  ADMIN_SETUP_REQUIRED:
+    'Use your administrator setup invitation, or ask the authorized operator for a new one.',
+  SESSION_EXISTS:
+    'Sign out of the current account before continuing this setup.',
   API_UNAVAILABLE:
     'Sign-in is temporarily unavailable. Please try again later.',
   INVALID_CREDENTIALS:

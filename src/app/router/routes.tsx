@@ -8,6 +8,7 @@ import { ProtectedWorkspace } from './ProtectedWorkspace';
 const authPage =
   (
     key:
+      | 'AdminSetupPage'
       | 'AuthShell'
       | 'LoginPage'
       | 'ForgotPasswordPage'
@@ -36,6 +37,7 @@ export const routeConfig: RouteObject[] = [
         lazy: authPage('AuthShell'),
         children: [
           { path: routes.login, lazy: authPage('LoginPage') },
+          { path: routes.adminSetup, lazy: authPage('AdminSetupPage') },
           {
             path: routes.register,
             lazy: async () => ({

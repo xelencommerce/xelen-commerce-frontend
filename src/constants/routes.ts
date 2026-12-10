@@ -1,5 +1,6 @@
 export const routes = {
   login: '/login',
+  adminSetup: '/super-admin/setup',
   registrationEmail: '/register/check-email',
   verifyEmail: '/verify-email',
   recoveryVerification: '/login/verify/recovery',

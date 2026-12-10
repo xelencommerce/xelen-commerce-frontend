@@ -1,5 +1,6 @@
 import { apiClient, apiData } from '@/lib/api/client';
 import {
+  adminSetupContextSchema,
   acceptedSchema,
   authenticatedSchema,
   challengeSchema,
@@ -13,7 +14,7 @@ import {
   emailVerifiedSchema,
   registrationClaimSchema,
 } from '../types/api';
-import type { Factor } from '../types/api';
+import type { Factor, AdminSetupValues } from '../types/api';
 import type { LoginValues, ResetPasswordValues } from '../schemas/auth-schemas';
 import type { SignupValues } from '../schemas/signup-schemas';
 const post = <T>(
@@ -28,6 +29,21 @@ const post = <T>(
     parse,
   );
 export const authApi = {
+  adminSetupContext: (token: string, signal?: AbortSignal) =>
+    apiData(
+      apiClient,
+      {
+        method: 'POST',
+        url: '/auth/admin-setup/context',
+        data: { token },
+        ...(signal ? { signal } : {}),
+      },
+      (value) => adminSetupContextSchema.parse(value),
+    ),
+  acceptAdminSetup: (token: string, values: AdminSetupValues) =>
+    post('admin-setup/accept', { token, ...values }, (value) =>
+      challengeSchema.parse(value),
+    ),
   register: (data: SignupValues) =>
     post('register', data, (value) => registrationSchema.parse(value)),
   login: (data: LoginValues) =>
