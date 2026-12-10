@@ -50,6 +50,46 @@ beforeEach(() => {
   installBrowserLock();
 });
 describe('authentication session coordination', () => {
+  it('accepts a backend-issued password review session without storing credentials or inventing an MFA challenge', async () => {
+    const { session, api } = setup();
+    api.refresh.mockRejectedValueOnce(new ApiError('No session', 'http', 401));
+    await session.restore();
+    api.login.mockResolvedValueOnce(authenticated);
+    await session.login({
+      email: 'reviewer@example.test',
+      password: 'Example1!',
+      remember: true,
+    });
+    expect(session.getSnapshot().status).toBe('ready');
+    expect(session.getSnapshot().flow).toBeUndefined();
+    expect(session.getAccessToken()).toBe('private-access');
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+  });
+  it('does not resurrect password review when logout races with a late login response', async () => {
+    const { session, api } = setup();
+    api.refresh.mockRejectedValueOnce(new ApiError('No session', 'http', 401));
+    await session.restore();
+    let resolve!: (value: typeof authenticated) => void;
+    api.login.mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
+    const signingIn = session.login({
+      email: 'reviewer@example.test',
+      password: 'Example1!',
+      remember: false,
+    });
+    await vi.waitFor(() => expect(api.login).toHaveBeenCalledTimes(1));
+    const signingOut = session.logout();
+    resolve(authenticated);
+    await Promise.all([signingIn, signingOut]);
+    expect(session.getSnapshot().status).toBe('anonymous');
+    expect(session.getAccessToken()).toBeUndefined();
+    expect(api.logout).toHaveBeenCalledTimes(1);
+  });
   it('single-flights restoration and never persists credentials', async () => {
     const { session, api } = setup();
     await Promise.all([

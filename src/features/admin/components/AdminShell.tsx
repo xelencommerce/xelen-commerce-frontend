@@ -70,10 +70,7 @@ export function AdminShell({
         profileName={user!.email}
         profileActions={<SessionControls />}
         onProfile={() =>
-          onDetails(
-            'Your account',
-            `${user!.email} · Super Admin · Authenticator verified`,
-          )
+          onDetails('Your account', `${user!.email} · Super Admin`)
         }
       />
       <main

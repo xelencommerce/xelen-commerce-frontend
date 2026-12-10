@@ -5,9 +5,9 @@ export async function authenticateWorkspace(
   page: Page,
   request: APIRequestContext,
   operator = false,
+  password = 'Workspace1!' + randomUUID(),
 ) {
   const email = `workspace-${operator ? 'operator-' : 'merchant-'}${randomUUID()}@example.test`;
-  const password = 'Workspace1!' + randomUUID();
   await page.goto('/register');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Create password', { exact: true }).fill(password);

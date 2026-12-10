@@ -60,25 +60,41 @@ export const authenticatedSchema = z.object({
   csrfToken: z.string(),
   recoveryCodes: z.array(z.string()).optional(),
 });
-export const userSchema = z.object({
-  id: z.string(),
-  email: z.string(),
-  roles: z.array(z.string()),
-  permissions: z.array(z.string()),
-  memberships: z.array(
-    z.object({
-      tenantId: z.string(),
-      name: z.string().nullable().optional(),
-      status: z.enum(['PENDING', 'ACTIVE', 'SUSPENDED']).optional(),
-      role: z.string(),
-      permissions: z.array(z.string()),
-    }),
-  ),
-  dashboard: z.string(),
-  mfaVerified: z.literal(true),
-  emailVerified: z.literal(true),
-  mfaMethod: factorSchema,
-});
+export const userSchema = z
+  .object({
+    id: z.string(),
+    email: z.string(),
+    roles: z.array(z.string()),
+    permissions: z.array(z.string()),
+    memberships: z.array(
+      z.object({
+        tenantId: z.string(),
+        name: z.string().nullable().optional(),
+        status: z.enum(['PENDING', 'ACTIVE', 'SUSPENDED']).optional(),
+        role: z.string(),
+        permissions: z.array(z.string()),
+      }),
+    ),
+    dashboard: z.string(),
+    mfaVerified: z.boolean(),
+    emailVerified: z.literal(true),
+    mfaMethod: factorSchema.nullable(),
+    stagingReview: z.object({ expiresAt: z.iso.datetime() }).optional(),
+  })
+  .superRefine((user, context) => {
+    const review =
+      user.mfaMethod === null &&
+      !user.mfaVerified &&
+      user.roles.includes('SUPER_ADMIN') &&
+      Boolean(user.stagingReview);
+    const mfa =
+      user.mfaMethod !== null && user.mfaVerified && !user.stagingReview;
+    if (!review && !mfa)
+      context.addIssue({
+        code: 'custom',
+        message: 'Invalid authentication assurance.',
+      });
+  });
 export type CurrentUser = z.infer<typeof userSchema>;
 export const csrfSchema = z.object({ csrfToken: z.string() });
 export const statusSchema = z.object({
