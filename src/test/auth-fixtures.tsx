@@ -77,7 +77,6 @@ export function installAuthFixture(
     waitForRestore?: () => Promise<void>;
     registration?: boolean;
     verificationOnly?: boolean;
-    passwordReview?: boolean;
     user?: CurrentUser;
     reject?: (
       path: string,
@@ -231,22 +230,17 @@ export function installAuthFixture(
           throw fixtureHttpError(config, 409, 'REGISTRATION_CLAIMED');
         claimed = true;
       }
-      data =
-        options.passwordReview && path === '/auth/login'
-          ? issue()
-          : {
-              status:
-                path === '/auth/login'
-                  ? 'MFA_REQUIRED'
-                  : 'MFA_ENROLLMENT_REQUIRED',
-              challengeToken: 'c'.repeat(43),
-              expiresIn: 600,
-              availableMethods: [
-                'TOTP',
-                ...(path === '/auth/login' ? ['RECOVERY'] : []),
-              ],
-              unavailableMethods: [{ method: 'SMS', code: 'SMS_UNAVAILABLE' }],
-            };
+      data = {
+        status:
+          path === '/auth/login' ? 'MFA_REQUIRED' : 'MFA_ENROLLMENT_REQUIRED',
+        challengeToken: 'c'.repeat(43),
+        expiresIn: 600,
+        availableMethods: [
+          'TOTP',
+          ...(path === '/auth/login' ? ['RECOVERY'] : []),
+        ],
+        unavailableMethods: [{ method: 'SMS', code: 'SMS_UNAVAILABLE' }],
+      };
     } else if (path === '/auth/mfa/totp/setup')
       data = {
         status: 'ENROLLMENT_PENDING',

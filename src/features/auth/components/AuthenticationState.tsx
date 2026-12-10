@@ -8,7 +8,7 @@ import {
 import { authErrorMessage } from '@/lib/api/api-error';
 import { useAuth } from '../hooks/use-auth';
 import { useAuthAction } from '../hooks/use-auth-action';
-import { canReviewAdmin, destination } from '../lib/auth-destination';
+import { destination } from '../lib/auth-destination';
 import { AuthSection } from './AuthSection';
 import { AuthButton } from './AuthButton';
 import { AuthFeedback } from './AuthFeedback';
@@ -77,8 +77,8 @@ export function RequireRole({
     return <Navigate to={routes.recoveryCodes} replace />;
   if (
     area === 'admin'
-      ? !canReviewAdmin(user)
-      : !user.mfaVerified || !user.memberships.length
+      ? !user.roles.includes('SUPER_ADMIN') || user.mfaMethod !== 'TOTP'
+      : !user.memberships.length
   )
     return <Navigate to={routes.authAccessDenied} replace />;
   return children;

@@ -326,29 +326,15 @@ export class AuthSession implements AuthenticationTransport {
     await this.ensureAnonymous();
     const version = this.flowVersion;
     const generation = this.generation();
-    this.preloadWorkspaces();
-    await this.locked(async () => {
-      await this.ensureCsrf();
-      const result = await this.api.login(values);
-      if (
-        generation !== this.generation() ||
-        version !== this.flowVersion ||
-        this.token
-      )
-        return;
-      if (result.status === 'AUTHENTICATED') {
-        this.clear();
-        this.token = result.accessToken;
-        this.csrf = result.csrfToken;
-        this.expiresAt = Date.now() + result.expiresIn * 1000;
-        this.setLogoutPending(false);
-        this.update({ status: 'ready' });
-        this.broadcast('session-changed');
-      } else {
-        this.setEmail(values.email);
-        this.setChallenge(result);
-      }
-    });
+    const result = await this.api.login(values);
+    if (
+      generation !== this.generation() ||
+      version !== this.flowVersion ||
+      this.token
+    )
+      return;
+    this.setEmail(values.email);
+    this.setChallenge(result);
   }
   async verifyEmail(token: string) {
     const version = this.flowVersion;

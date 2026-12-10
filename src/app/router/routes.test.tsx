@@ -1,5 +1,4 @@
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   fixtureUser,
@@ -104,61 +103,6 @@ describe('application routes', () => {
     });
     expect(
       await screen.findByRole('heading', { name: 'Master dashboard' }),
-    ).toBeVisible();
-  });
-  it('accepts backend-authorized password-only staging review and keeps merchant access denied', async () => {
-    const user = {
-      ...fixtureUser,
-      roles: ['SUPER_ADMIN'],
-      mfaVerified: false,
-      mfaMethod: null,
-      stagingReview: {
-        expiresAt: new Date(Date.now() + 3600000).toISOString(),
-      },
-    };
-    const { router, requests } = setup('/login', {
-      passwordReview: true,
-      user,
-    });
-    const events = userEvent.setup();
-    await events.type(
-      await screen.findByLabelText('Email', { exact: true }),
-      user.email,
-    );
-    await events.type(
-      screen.getByLabelText('Password', { exact: true }),
-      'Example1!',
-    );
-    await events.click(screen.getByRole('button', { name: /^Log in$/ }));
-    expect(
-      await screen.findByRole('heading', { name: 'Master dashboard' }),
-    ).toBeVisible();
-    expect(
-      screen.queryByText(/Temporary staging review/),
-    ).not.toBeInTheDocument();
-    expect(requests.some((item) => item.path.startsWith('/auth/mfa/'))).toBe(
-      false,
-    );
-    await router.navigate('/merchant');
-    expect(
-      await screen.findByRole('heading', { name: 'Workspace access required' }),
-    ).toBeVisible();
-  });
-  it('denies expired review even when the account has the platform role', async () => {
-    setup('/admin', {
-      authenticated: true,
-      user: {
-        ...fixtureUser,
-        roles: ['SUPER_ADMIN'],
-        mfaVerified: false,
-        mfaMethod: null,
-        stagingReview: { expiresAt: new Date(Date.now() - 1000).toISOString() },
-      },
-    });
-    expect(
-      await screen.findByRole('heading', {
-        name: /Welcome back|Workspace access required/,
-      }),
     ).toBeVisible();
   });
 });

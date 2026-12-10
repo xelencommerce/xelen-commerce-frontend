@@ -19,20 +19,6 @@ export function useAuth() {
   useEffect(() => {
     if (me.data && snapshot.status === 'ready') session.identity(me.data);
   }, [session, me.data, snapshot.status]);
-  useEffect(() => {
-    const until = me.data?.stagingReview?.expiresAt;
-    if (!until || snapshot.status !== 'ready') return;
-    const remaining = Date.parse(until) - Date.now();
-    const expire = () => {
-      if (session.getSnapshot().status === 'ready') session.expire();
-    };
-    if (remaining <= 0) {
-      expire();
-      return;
-    }
-    const timer = window.setTimeout(expire, Math.min(remaining, 86400000));
-    return () => window.clearTimeout(timer);
-  }, [session, me.data?.stagingReview?.expiresAt, snapshot.status]);
   return {
     session,
     snapshot,

@@ -32,12 +32,9 @@ export function LoginPage() {
           onSubmitCredentials={async (values) => {
             if (await login.run(values))
               await navigate(
-                session.getSnapshot().status === 'ready'
-                  ? routes.authComplete
-                  : session.getSnapshot().flow?.status ===
-                      'MFA_ENROLLMENT_REQUIRED'
-                    ? routes.signupVerification
-                    : routes.verification,
+                session.getSnapshot().flow?.status === 'MFA_ENROLLMENT_REQUIRED'
+                  ? routes.signupVerification
+                  : routes.verification,
               );
           }}
         />

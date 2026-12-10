@@ -16,7 +16,6 @@ import {
 import type { Factor } from '../types/api';
 import type { LoginValues, ResetPasswordValues } from '../schemas/auth-schemas';
 import type { SignupValues } from '../schemas/signup-schemas';
-import { z } from 'zod';
 const post = <T>(
   path: string,
   data: unknown,
@@ -32,9 +31,7 @@ export const authApi = {
   register: (data: SignupValues) =>
     post('register', data, (value) => registrationSchema.parse(value)),
   login: (data: LoginValues) =>
-    post('login', data, (value) =>
-      z.union([challengeSchema, authenticatedSchema]).parse(value),
-    ),
+    post('login', data, (value) => challengeSchema.parse(value)),
   verifyEmail: (token: string) =>
     post('verify-email', { token }, (value) =>
       emailVerifiedSchema.parse(value),
