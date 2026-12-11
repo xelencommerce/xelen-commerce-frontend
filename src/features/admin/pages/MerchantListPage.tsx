@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Download, ListFilter, Plus, Search, X } from 'lucide-react';
 import { useAuth } from '@/features/auth';
 import { Modal } from '@/components/common/Modal';
@@ -28,6 +28,7 @@ import type { MerchantListItem, MerchantSort } from '../types/merchant-list';
 import '../styles/merchant-list.css';
 
 function MerchantListWorkspace() {
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [flags, setFlags] = useState<Set<string>>(() => new Set());
@@ -291,9 +292,15 @@ function MerchantListWorkspace() {
               }
               flags={flags}
               onView={(item) =>
-                onDetails(
-                  item.name,
-                  `${item.businessType} · ${item.status} · ${item.plan} plan · ${item.connectedChannels} connected channels. This is a fixed sample record. The full Merchant Profile screen is a separate section and is not available here yet.`,
+                void navigate(
+                  `/admin/merchants/${encodeURIComponent(item.id)}${params.get('sidebar') === 'collapsed' ? '?sidebar=collapsed' : ''}`,
+                  {
+                    state: {
+                      merchantListSearch: params.size
+                        ? `?${params.toString()}`
+                        : '',
+                    },
+                  },
                 )
               }
               onExport={exportRows}

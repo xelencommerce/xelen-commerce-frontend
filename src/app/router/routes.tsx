@@ -113,6 +113,13 @@ export const routeConfig: RouteObject[] = [
             }),
           },
           {
+            path: routes.adminMerchantProfile,
+            lazy: async () => ({
+              Component: (await import('@/features/admin/merchant-profile'))
+                .MerchantProfilePage,
+            }),
+          },
+          {
             path: '/admin/merchant-dashboard',
             lazy: async () => ({
               Component: (await import('@/features/merchant'))

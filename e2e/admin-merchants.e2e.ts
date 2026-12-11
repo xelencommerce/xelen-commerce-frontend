@@ -241,9 +241,11 @@ test('Super Admin Merchant List matches all four states with working local inter
     .getByRole('button', { name: 'Apex Retail Solutions', exact: true })
     .click();
   await expect(
-    page.getByRole('dialog', { name: 'Apex Retail Solutions', exact: true }),
-  ).toContainText('full Merchant Profile screen');
-  await page.keyboard.press('Escape');
+    page.getByRole('heading', { name: 'Merchant Details', exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole('link', { name: 'Back to merchants', exact: true })
+    .click();
   await page.getByRole('button', { name: 'Custom', exact: true }).click();
   await expect(
     page.getByRole('dialog', { name: 'Choose date range', exact: true }),

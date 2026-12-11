@@ -10,6 +10,7 @@ export function MerchantListButton({
     <Button
       {...props}
       variant={variant}
+      data-variant={variant}
       className={`aml-button ${className}`}
     />
   );

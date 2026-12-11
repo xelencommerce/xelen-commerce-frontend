@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { SessionControls, useAuth } from '@/features/auth';
 import { DashboardSidebar } from './dashboard/DashboardSidebar';
 import { DashboardDialog } from './dashboard/DashboardDialog';
@@ -22,6 +22,7 @@ export function AdminShell({
 }) {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dialog, setDialog] = useState<{ title: string; text: string } | null>(
     null,
@@ -62,7 +63,7 @@ export function AdminShell({
           const next = new URLSearchParams(params);
           if (collapsed) next.delete('sidebar');
           else next.set('sidebar', 'collapsed');
-          setParams(next);
+          setParams(next, { state: location.state as unknown });
         }}
         onUnavailable={onUnavailable}
         homeTo="/admin"

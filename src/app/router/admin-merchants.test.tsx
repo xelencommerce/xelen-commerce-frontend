@@ -136,7 +136,7 @@ it('supports nested filter keyboard menus, cancellation, applied chips and empty
   );
   expect(screen.getByText('Apex Retail Solutions')).toBeVisible();
 });
-it('keeps unapproved creation/profile flows explicit and rejects merchants from the admin route', async () => {
+it('keeps creation unavailable and opens the approved Merchant Profile', async () => {
   const fixture = setup();
   await screen.findByText('Apex Retail Solutions');
   const user = userEvent.setup();
@@ -149,8 +149,14 @@ it('keeps unapproved creation/profile flows explicit and rejects merchants from 
     screen.getByRole('button', { name: 'Apex Retail Solutions' }),
   );
   expect(
-    screen.getByRole('dialog', { name: 'Apex Retail Solutions' }),
-  ).toHaveTextContent('full Merchant Profile screen');
+    await screen.findByRole('heading', { name: 'Merchant Details' }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('heading', { name: 'Apex Retail Solutions' }),
+  ).toBeVisible();
+  expect(fixture.router.state.location.pathname).toBe(
+    '/admin/merchants/REF-MERCHANT-0001',
+  );
   expect(
     fixture.requests.every((request) => request.path.startsWith('/auth/')),
   ).toBe(true);

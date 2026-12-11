@@ -31,6 +31,8 @@ export function Modal({
     document.body.style.overflow = 'hidden';
     dialog.current?.querySelector<HTMLElement>('button')?.focus();
     const onKey = (event: KeyboardEvent) => {
+      // A portalled child menu owns its keyboard interaction until it closes.
+      if (document.activeElement?.closest('[data-anchored-popover]')) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
