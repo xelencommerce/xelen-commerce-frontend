@@ -166,18 +166,21 @@ export function PendingLogoutNotice() {
   const retry = useAuthAction<void>(() => session.retryLogout());
   if (!snapshot.logoutPending) return null;
   return (
-    <AuthFeedback tone="error">
-      Sign-out confirmation is pending. Your local session is cleared.{' '}
-      <button
-        type="button"
-        disabled={retry.pending}
-        onClick={() => {
-          void retry.run();
-        }}
-      >
-        Retry sign out
-      </button>
-      {retry.error && <span> {authErrorMessage(retry.error)}</span>}
-    </AuthFeedback>
+    <div className="auth-session-notice">
+      <AuthFeedback tone="error">
+        Sign-out confirmation is pending. Your local session is cleared.{' '}
+        <button
+          type="button"
+          className="auth-link"
+          disabled={retry.pending}
+          onClick={() => {
+            void retry.run();
+          }}
+        >
+          Retry sign out
+        </button>
+        {retry.error && <span> {authErrorMessage(retry.error)}</span>}
+      </AuthFeedback>
+    </div>
   );
 }

@@ -161,6 +161,12 @@
   background: #eef3fc;
   color: var(--auth-link-blue);
 }
+.auth-session-notice {
+  margin-top: 24px;
+}
+.auth-form-panel[data-signout-pending='true'] .auth-feedback {
+  position: static;
+}
 .auth-form {
   display: flex;
   flex-direction: column;

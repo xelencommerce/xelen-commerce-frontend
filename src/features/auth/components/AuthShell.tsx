@@ -8,7 +8,7 @@ import type { AuthFlowContext } from '../types/auth';
 import '../styles/auth.css';
 
 export function AuthShell() {
-  const { session } = useAuth();
+  const { session, snapshot } = useAuth();
   useEffect(() => session.retainFlow(), [session]);
   const [email, setEmail] = useState('');
   const location = useLocation();
@@ -24,7 +24,10 @@ export function AuthShell() {
 
   return (
     <div className="auth-theme auth-shell">
-      <div className="auth-form-panel">
+      <div
+        className="auth-form-panel"
+        data-signout-pending={snapshot.logoutPending || undefined}
+      >
         <header className="auth-brand-row">
           <Link
             to={routes.login}
@@ -37,6 +40,7 @@ export function AuthShell() {
             <span>Zellen</span>
           </Link>
         </header>
+        <PendingLogoutNotice />
         <main
           ref={main}
           id="main-content"
@@ -44,7 +48,6 @@ export function AuthShell() {
           tabIndex={-1}
           aria-label="Authentication"
         >
-          <PendingLogoutNotice />
           <Outlet context={{ email, setEmail } satisfies AuthFlowContext} />
         </main>
         <footer className="auth-footer">

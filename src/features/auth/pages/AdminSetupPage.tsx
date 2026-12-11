@@ -43,7 +43,7 @@ function AdminSetupScreen({ token }: { token: string }) {
     refetchOnReconnect: false,
   });
   const logout = useAuthAction<void>(
-    () => session.logout(false),
+    () => session.retryLogout(),
     'Signing out…',
   );
   if (snapshot.status === 'restoring' || snapshot.status === 'error')
@@ -74,9 +74,22 @@ function AdminSetupScreen({ token }: { token: string }) {
           </AuthButton>
         </>
       ) : snapshot.logoutPending ? (
-        <AuthFeedback>
-          Complete sign-out above before accepting this invitation.
-        </AuthFeedback>
+        <div className="auth-form">
+          <p>Finish signing out of the previous session to continue setup.</p>
+          <AuthButton
+            loading={logout.pending}
+            onClick={() => {
+              void logout.run();
+            }}
+          >
+            Complete sign-out and continue setup
+          </AuthButton>
+          {logout.error && (
+            <p className="auth-field-error" role="alert">
+              {authErrorMessage(logout.error)}
+            </p>
+          )}
+        </div>
       ) : !token ? (
         <p>
           Reopen your administrator setup email. If the link has expired, ask

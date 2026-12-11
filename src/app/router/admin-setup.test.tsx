@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it } from 'vitest';
 import {
@@ -17,6 +17,7 @@ function setup(
   mode: 'CREATE' | 'CONFIRM',
   options: Parameters<typeof installAuthFixture>[0] = {},
   path = '/super-admin/setup#token=' + 's'.repeat(43),
+  pendingLogout?: 'true' | 'all',
 ) {
   const fixture = installAuthFixture({
     adminSetup: mode,
@@ -28,6 +29,8 @@ function setup(
     },
     ...options,
   });
+  if (pendingLogout)
+    localStorage.setItem('xelen.auth.logout-pending', pendingLogout);
   const mounted = mountAuthRoute(path);
   cleanups.push(fixture.restore, () => {
     mounted.unmount();
@@ -144,6 +147,112 @@ it('keeps invalid or expired links in a safe operator-resend state', async () =>
   expect(
     screen.queryByRole('button', { name: 'Continue' }),
   ).not.toBeInTheDocument();
+  expect(requests.some((request) => request.path.endsWith('/accept'))).toBe(
+    false,
+  );
+});
+
+it('keeps a pending invitation private until sign-out is confirmed, then resumes without consuming it', async () => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const { user, requests } = setup(
+    'CREATE',
+    { waitForRestore: () => gate },
+    '/super-admin/setup#token=' + 's'.repeat(43),
+    'true',
+  );
+  const retry = await screen.findByRole('button', {
+    name: 'Complete sign-out and continue setup',
+  });
+  expect(document.querySelectorAll('.auth-feedback')).toHaveLength(1);
+  expect(
+    requests.some((request) => request.path.startsWith('/auth/admin-setup/')),
+  ).toBe(false);
+  await user.click(retry);
+  await waitFor(() =>
+    expect(requests.some((request) => request.path === '/auth/refresh')).toBe(
+      true,
+    ),
+  );
+  expect(
+    requests.some((request) => request.path.startsWith('/auth/admin-setup/')),
+  ).toBe(false);
+  expect(retry).toBeDisabled();
+  await act(async () => {
+    release();
+    await gate;
+  });
+  await screen.findByLabelText('Confirm password');
+  expect(localStorage.getItem('xelen.auth.logout-pending')).toBeNull();
+  expect(
+    requests.find((request) => request.path.endsWith('/context'))?.body.token,
+  ).toBe('s'.repeat(43));
+  expect(requests.some((request) => request.path.endsWith('/accept'))).toBe(
+    false,
+  );
+});
+it('retains the invitation and an actionable recovery button after a sign-out failure', async () => {
+  let failed = true;
+  const { user, requests } = setup(
+    'CREATE',
+    {
+      reject: (path) =>
+        path === '/auth/refresh' && failed
+          ? { status: 503, code: 'API_UNAVAILABLE' }
+          : undefined,
+    },
+    '/super-admin/setup#token=' + 's'.repeat(43),
+    'true',
+  );
+  await user.click(
+    await screen.findByRole('button', {
+      name: 'Complete sign-out and continue setup',
+    }),
+  );
+  await screen.findByText(
+    'Sign-in is temporarily unavailable. Please try again later.',
+  );
+  expect(document.querySelectorAll('.auth-feedback')).toHaveLength(1);
+  expect(localStorage.getItem('xelen.auth.logout-pending')).toBe('true');
+  expect(
+    requests.some((request) => request.path.startsWith('/auth/admin-setup/')),
+  ).toBe(false);
+  failed = false;
+  await user.click(
+    screen.getByRole('button', {
+      name: 'Complete sign-out and continue setup',
+    }),
+  );
+  await screen.findByLabelText('Confirm password');
+  expect(
+    requests.find((request) => request.path.endsWith('/context'))?.body.token,
+  ).toBe('s'.repeat(43));
+  expect(requests.some((request) => request.path.endsWith('/accept'))).toBe(
+    false,
+  );
+});
+it('preserves a pending logout-all request when continuing administrator setup', async () => {
+  const { user, requests } = setup(
+    'CREATE',
+    { authenticated: true },
+    '/super-admin/setup#token=' + 's'.repeat(43),
+    'all',
+  );
+  await user.click(
+    await screen.findByRole('button', {
+      name: 'Complete sign-out and continue setup',
+    }),
+  );
+  await screen.findByLabelText('Confirm password');
+  expect(requests.some((request) => request.path === '/auth/logout-all')).toBe(
+    true,
+  );
+  expect(requests.some((request) => request.path === '/auth/logout')).toBe(
+    false,
+  );
+  expect(requests.some((request) => request.path === '/auth/me')).toBe(false);
   expect(requests.some((request) => request.path.endsWith('/accept'))).toBe(
     false,
   );
