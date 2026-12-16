@@ -48,7 +48,7 @@ export function AnchoredPopover({
       if (!bounds) return;
       const actualWidth = Math.min(width, window.innerWidth - 24);
       const actualHeight = panel.current?.getBoundingClientRect().height ?? 0;
-      setPosition({
+      const next = {
         left: Math.max(
           12,
           Math.min(
@@ -64,13 +64,25 @@ export function AnchoredPopover({
           ),
         ),
         width: actualWidth,
-      });
+      };
+      setPosition((previous) =>
+        previous &&
+        previous.left === next.left &&
+        previous.top === next.top &&
+        previous.width === next.width
+          ? previous
+          : next,
+      );
     };
     place();
+    const observer =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(place) : null;
+    if (panel.current) observer?.observe(panel.current);
     window.addEventListener('resize', place);
     window.addEventListener('scroll', place, true);
     return () => {
       window.removeEventListener('resize', place);
+      observer?.disconnect();
       window.removeEventListener('scroll', place, true);
     };
   }, [anchor, width, align, offset]);

@@ -33,6 +33,7 @@ export function DashboardSidebar({
   profileActions,
   homeTo = '/__preview/super-admin/master-dashboard',
   merchantsTo,
+  paymentsTo,
   onProfile,
 }: {
   collapsed: boolean;
@@ -44,6 +45,7 @@ export function DashboardSidebar({
   profileActions?: ReactNode;
   homeTo?: string;
   merchantsTo?: string;
+  paymentsTo?: string;
   onProfile?: () => void;
 }) {
   const aside = useRef<HTMLElement>(null);
@@ -154,10 +156,17 @@ export function DashboardSidebar({
         <nav aria-label="Super Admin sections">
           {navigation.map(({ label, icon: Icon }) =>
             label === 'Dashboard' ||
-            (label === 'Merchant Management' && merchantsTo) ? (
+            (label === 'Merchant Management' && merchantsTo) ||
+            (label === 'Payments & Finances' && paymentsTo) ? (
               <NavLink
                 key={label}
-                to={label === 'Dashboard' ? homeTo : merchantsTo!}
+                to={
+                  label === 'Dashboard'
+                    ? homeTo
+                    : label === 'Merchant Management'
+                      ? merchantsTo!
+                      : paymentsTo!
+                }
                 end={label === 'Dashboard'}
                 className="dashboard-nav-item"
                 title={collapsed ? label : undefined}

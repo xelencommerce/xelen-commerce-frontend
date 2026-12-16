@@ -119,6 +119,17 @@ export const routeConfig: RouteObject[] = [
                 .MerchantProfilePage,
             }),
           },
+          ...[
+            routes.adminPayments,
+            routes.adminTransaction,
+            routes.adminSettlement,
+          ].map((path) => ({
+            path,
+            lazy: async () => ({
+              Component: (await import('@/features/admin/payments'))
+                .PaymentsPage,
+            }),
+          })),
           {
             path: '/admin/merchant-dashboard',
             lazy: async () => ({

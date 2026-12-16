@@ -68,6 +68,7 @@ export function AdminShell({
         onUnavailable={onUnavailable}
         homeTo="/admin"
         merchantsTo="/admin/merchants"
+        paymentsTo="/admin/payments"
         profileName={user!.email}
         profileActions={<SessionControls />}
         onProfile={() =>

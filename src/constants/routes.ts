@@ -26,6 +26,9 @@ export const routes = {
   admin: '/admin',
   adminMerchants: '/admin/merchants',
   adminMerchantProfile: '/admin/merchants/:merchantId',
+  adminPayments: '/admin/payments',
+  adminTransaction: '/admin/payments/transactions/:transactionId',
+  adminSettlement: '/admin/payments/settlements/:settlementId',
   merchant: '/merchant',
   customers: '/merchant/customers',
 } as const;
