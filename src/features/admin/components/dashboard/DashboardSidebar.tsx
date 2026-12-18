@@ -34,6 +34,7 @@ export function DashboardSidebar({
   homeTo = '/__preview/super-admin/master-dashboard',
   merchantsTo,
   paymentsTo,
+  productsTo,
   onProfile,
 }: {
   collapsed: boolean;
@@ -46,6 +47,7 @@ export function DashboardSidebar({
   homeTo?: string;
   merchantsTo?: string;
   paymentsTo?: string;
+  productsTo?: string;
   onProfile?: () => void;
 }) {
   const aside = useRef<HTMLElement>(null);
@@ -157,7 +159,8 @@ export function DashboardSidebar({
           {navigation.map(({ label, icon: Icon }) =>
             label === 'Dashboard' ||
             (label === 'Merchant Management' && merchantsTo) ||
-            (label === 'Payments & Finances' && paymentsTo) ? (
+            (label === 'Payments & Finances' && paymentsTo) ||
+            (label === 'Products & Store' && productsTo) ? (
               <NavLink
                 key={label}
                 to={
@@ -165,7 +168,9 @@ export function DashboardSidebar({
                     ? homeTo
                     : label === 'Merchant Management'
                       ? merchantsTo!
-                      : paymentsTo!
+                      : label === 'Products & Store'
+                        ? productsTo!
+                        : paymentsTo!
                 }
                 end={label === 'Dashboard'}
                 className="dashboard-nav-item"

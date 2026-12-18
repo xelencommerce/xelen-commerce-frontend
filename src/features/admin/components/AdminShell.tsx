@@ -69,6 +69,7 @@ export function AdminShell({
         homeTo="/admin"
         merchantsTo="/admin/merchants"
         paymentsTo="/admin/payments"
+        productsTo="/admin/products-store"
         profileName={user!.email}
         profileActions={<SessionControls />}
         onProfile={() =>

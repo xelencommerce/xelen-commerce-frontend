@@ -237,16 +237,19 @@ it('confirms local sample removal and restores the immutable fixture when leavin
   await act(() => fixture.router.navigate('/admin/payments'));
   expect(await screen.findByText('TXN-89462')).toBeVisible();
 });
-it('opens reporting and keeps report types without designs explicitly unavailable', async () => {
+it('opens approved weekly reporting and returns to the shared catalogue', async () => {
   setup();
   const user = userEvent.setup();
   await user.click(await screen.findByRole('button', { name: 'Reporting' }));
   await screen.findByRole('heading', { name: 'Reports' });
   await user.click(screen.getByRole('button', { name: /Weekly report/ }));
   expect(
-    screen.getByRole('dialog', { name: /Weekly report/ }),
-  ).toHaveTextContent('not connected yet');
-  await user.keyboard('{Escape}');
+    await screen.findByRole('heading', { name: 'Weekly report' }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('region', { name: 'Revenue by merchant table' }),
+  ).toBeVisible();
+  await user.click(screen.getByRole('link', { name: 'Back to reporting' }));
   expect(screen.getByRole('heading', { name: 'Reports' })).toBeVisible();
 });
 it.each(['merchant', 'RECOVERY'] as const)(
@@ -259,3 +262,63 @@ it.each(['merchant', 'RECOVERY'] as const)(
     expect(screen.queryByText('TXN-89453')).not.toBeInTheDocument();
   },
 );
+
+it.each([
+  ['weekly', 'Weekly report', 'Revenue by merchant table'],
+  ['monthly', 'Monthly report', 'Merchant profitability ranking table'],
+  ['settlement', 'Settlement report', 'Settlement history table'],
+  [
+    'profitability',
+    'Merchant profitability report',
+    'Merchant profitability table',
+  ],
+])(
+  'opens the %s source report and validates its export without business requests',
+  async (kind, title, table) => {
+    const fixture = setup('/admin/payments?tab=reporting&report=' + kind);
+    const user = userEvent.setup();
+    await screen.findByRole('heading', { name: title });
+    expect(screen.getByRole('region', { name: table })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Export report' }));
+    const dialog = screen.getByRole('dialog', {
+      name: 'Generate ' + kind + ' report',
+    });
+    expect(
+      within(dialog).getByRole('button', { name: 'Generate report' }),
+    ).toBeDisabled();
+    await user.type(
+      within(dialog).getByRole('textbox', { name: 'Send to email' }),
+      'operator@example.test',
+    );
+    expect(
+      within(dialog).getByRole('button', { name: 'Generate report' }),
+    ).toBeEnabled();
+    expect(dialog).toHaveTextContent('No email is sent or saved');
+    if (kind === 'profitability')
+      expect(
+        within(dialog).getByRole('checkbox', { name: 'Net payable' }),
+      ).not.toBeChecked();
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(
+      fixture.requests.every((item) => item.path.startsWith('/auth/')),
+    ).toBe(true);
+  },
+);
+it('keeps the weekly report tables independently paginated and restores browser history', async () => {
+  const fixture = setup('/admin/payments?tab=reporting&report=weekly');
+  const user = userEvent.setup();
+  await screen.findByRole('heading', { name: 'Weekly report' });
+  await user.click(
+    screen.getByRole('button', { name: 'Next revenue by merchant page' }),
+  );
+  expect(
+    screen.getByRole('region', { name: 'Revenue by merchant table' }),
+  ).toHaveTextContent('Sample report merchant');
+  expect(
+    screen.getByRole('region', { name: 'Top-performing merchants table' }),
+  ).toHaveTextContent('Apex Retail Solutions');
+  await act(() => fixture.router.navigate(-1));
+  expect(
+    screen.getByRole('region', { name: 'Revenue by merchant table' }),
+  ).toHaveTextContent('Apex Retail Solutions');
+});

@@ -1,8 +1,18 @@
-import { TrendingUp, TrendingDown } from 'lucide-react';
+import type { CSSProperties } from 'react';
+import { TrendingUp, TrendingDown, ArrowUp, ArrowDown } from 'lucide-react';
 import type { PaymentKpi } from '../../types/payment-reports';
-export function PaymentKpis({ items }: { items: PaymentKpi[] }) {
+export function PaymentKpis({
+  items,
+  directionStyle = 'diagonal',
+}: {
+  items: PaymentKpi[];
+  directionStyle?: 'vertical' | 'diagonal';
+}) {
   return (
-    <div className="ap-kpis">
+    <div
+      className="ap-kpis"
+      style={{ '--ap-kpi-columns': Math.min(items.length, 4) } as CSSProperties}
+    >
       {items.map((item) => (
         <section key={item.title} className="dashboard-card ap-kpi">
           <p>{item.title}</p>
@@ -15,7 +25,13 @@ export function PaymentKpis({ items }: { items: PaymentKpi[] }) {
             <strong>{item.value}</strong>
             {item.direction && (
               <span className="ap-kpi-trend" data-tone={item.tone}>
-                {item.direction === 'up' ? (
+                {directionStyle === 'vertical' ? (
+                  item.direction === 'up' ? (
+                    <ArrowUp size={19} />
+                  ) : (
+                    <ArrowDown size={19} />
+                  )
+                ) : item.direction === 'up' ? (
                   <TrendingUp size={19} />
                 ) : (
                   <TrendingDown size={19} />

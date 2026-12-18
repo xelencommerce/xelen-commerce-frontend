@@ -1,0 +1,103 @@
+import { storeCategories } from './products-store';
+import type {
+  StoreFilterKey,
+  StoreRow,
+  StoreSection,
+} from '../types/products-store';
+export type StoreFilterDefinition = {
+  key: StoreFilterKey;
+  label: string;
+  placeholder: string;
+  options: string[];
+};
+export function storeFilterDefinitions(
+  section: StoreSection,
+  rows: StoreRow[],
+): StoreFilterDefinition[] {
+  const unique = (key: keyof StoreRow) => [
+    ...new Set(
+      rows
+        .map((row) => row[key])
+        .filter((value): value is string => typeof value === 'string'),
+    ),
+  ];
+  if (section === 'orders')
+    return [
+      {
+        key: 'payments',
+        label: 'Payment Status',
+        placeholder: 'All Statuses',
+        options: ['Paid', 'Pending', 'Refunded'],
+      },
+      {
+        key: 'fulfillments',
+        label: 'Fulfillment Status',
+        placeholder: 'All Statuses',
+        options: ['Fulfilled', 'Unfulfilled', 'Partial', 'Returned'],
+      },
+      {
+        key: 'shipping',
+        label: 'Shipping Status',
+        placeholder: 'All Statuses',
+        options: [
+          'In Transit',
+          'Shipped',
+          'Delivered',
+          'Returned',
+          'Processing',
+          'Not Shipped',
+        ],
+      },
+    ];
+  if (section === 'returns')
+    return [
+      {
+        key: 'statuses',
+        label: 'Status',
+        placeholder: 'All Statuses',
+        options: ['Requested', 'Approved', 'Refunded', 'Rejected'],
+      },
+      {
+        key: 'reasons',
+        label: 'Reason',
+        placeholder: 'All Reasons',
+        options: unique('reason'),
+      },
+    ];
+  return [
+    {
+      key: section === 'inventory' ? 'levels' : 'statuses',
+      label: section === 'inventory' ? 'Stock Status' : 'Status',
+      placeholder: 'All Statuses',
+      options:
+        section === 'inventory'
+          ? ['In Stock', 'Low Stock', 'Out of Stock', 'Overstock']
+          : ['Active', 'Draft', 'Archived'],
+    },
+    {
+      key: 'categories',
+      label: 'Category',
+      placeholder: 'All Categories',
+      options: storeCategories,
+    },
+    section === 'inventory'
+      ? {
+          key: 'warehouses',
+          label: 'Warehouse',
+          placeholder: 'All Warehouses',
+          options: unique('warehouse'),
+        }
+      : {
+          key: 'levels',
+          label: 'Stock Level',
+          placeholder: 'All Levels',
+          options: [
+            'In Stock',
+            'Low Stock',
+            'Out of Stock',
+            'Overstock',
+            'Not applicable',
+          ],
+        },
+  ];
+}

@@ -2,14 +2,17 @@ import type { ReactNode } from 'react';
 import type { PaymentSort } from '../../types/payments';
 import { PaymentSortButton } from './PaymentControls';
 import { PaymentCheck } from './PaymentCheck';
-export type PaymentColumn<Row> = {
+export type PaymentColumn<Row, SortKey extends string = PaymentSort['key']> = {
   label: string;
   width?: number;
-  sort?: PaymentSort['key'];
+  sort?: SortKey;
   mono?: boolean;
   render: (row: Row) => ReactNode;
 };
-export function PaymentDataTable<Row extends { id: string }>({
+export function PaymentDataTable<
+  Row extends { id: string },
+  SortKey extends string = PaymentSort['key'],
+>({
   rows,
   columns,
   label,
@@ -20,11 +23,11 @@ export function PaymentDataTable<Row extends { id: string }>({
   actions,
 }: {
   rows: Row[];
-  columns: PaymentColumn<Row>[];
+  columns: PaymentColumn<Row, SortKey>[];
   label: string;
   className?: string;
-  sort?: PaymentSort | null;
-  onSort?: (key: PaymentSort['key']) => void;
+  sort?: { key: SortKey; direction: 'asc' | 'desc' } | null;
+  onSort?: (key: SortKey) => void;
   actions?: (row: Row) => ReactNode;
   selection?:
     | {

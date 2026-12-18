@@ -9,8 +9,10 @@ export function PaymentAmountField({
   maximum,
   onChange,
   sliderMaximum = 10000,
+  currency = true,
 }: {
   sliderMaximum?: number;
+  currency?: boolean;
   minimum: string;
   maximum: string;
   onChange: (value: { minimum: string; maximum: string }) => void;
@@ -29,10 +31,10 @@ export function PaymentAmountField({
       <div>
         {(['minimum', 'maximum'] as const).map((key, index) => (
           <label key={key}>
-            <span>$</span>
+            {currency && <span>$</span>}
             <input
               aria-label={`${index === 0 ? 'Minimum' : 'Maximum'} amount`}
-              inputMode="decimal"
+              inputMode={currency ? 'decimal' : 'numeric'}
               placeholder={index ? 'No limit' : '0'}
               value={key === 'minimum' ? minimum : maximum}
               onChange={(event) =>

@@ -1746,3 +1746,364 @@
   color: #fff;
   opacity: 1;
 }
+
+.ap-report-detail .ap-kpis {
+  grid-template-columns: repeat(var(--ap-kpi-columns, 3), minmax(0, 1fr));
+  gap: 12px;
+}
+.ap-report-detail .ap-kpi {
+  border: 0;
+}
+.ap-report-table .ap-pagination {
+  margin-top: 0;
+}
+.ap-report-data-table {
+  min-width: 680px;
+}
+.ap-report-table-profitability .ap-report-data-table {
+  min-width: 1272px;
+}
+.ap-report-table-settlement-history .ap-report-data-table {
+  min-width: 1072px;
+}
+.ap-report-table .ap-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ap-report-table .ap-table td:has(.ap-badge) {
+  overflow: visible;
+}
+.ap-weekly-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ap-weekly-summary > .ap-detail-card {
+  height: 320px;
+  border: 0;
+}
+.ap-weekly-summary .ap-detail-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ap-weekly-flags {
+  overflow-y: auto;
+  max-height: 240px;
+  scrollbar-width: thin;
+}
+.ap-weekly-flags button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  width: 100%;
+  padding: 12px 0;
+  border-bottom: 1px dashed #e4e4e4;
+  background: transparent;
+  font: inherit;
+}
+.ap-weekly-flags strong {
+  font-weight: 500;
+}
+.ap-weekly-flags p {
+  margin-top: 8px;
+  color: #6b6b6b;
+}
+.ap-weekly-flags small {
+  display: block;
+  margin-top: 4px;
+  color: #6b6b6b;
+  font-size: 12px;
+}
+.ap-weekly-flags svg {
+  flex-shrink: 0;
+  color: #999;
+}
+.ap-weekly-rate-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ap-weekly-rate-cards > div {
+  padding: 12px;
+  border: 1px solid #e4e4e4;
+  background: #f8f8f8;
+  border-radius: 12px;
+  min-height: 132px;
+}
+.ap-weekly-rate-cards p {
+  color: #6b6b6b;
+}
+.ap-weekly-rate-cards strong {
+  display: block;
+  font:
+    500 24px/32px 'Payment Geist Mono',
+    monospace;
+  margin: 4px 0 24px;
+  overflow-wrap: anywhere;
+}
+.ap-monthly-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.ap-monthly-overview > .ap-detail-card {
+  border: 0;
+}
+.ap-monthly-financial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 34px;
+  min-height: 200px;
+}
+.ap-monthly-financial svg {
+  width: 200px;
+  height: 200px;
+  flex-shrink: 0;
+}
+.ap-donut-value {
+  font:
+    500 26px 'Payment Geist Mono',
+    monospace;
+  fill: #111;
+}
+.ap-donut-caption {
+  font:
+    12px Geist,
+    sans-serif;
+  fill: #6b6b6b;
+}
+.ap-monthly-financial dl {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+.ap-monthly-financial dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ap-monthly-financial dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.ap-monthly-financial dt > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.ap-monthly-financial dd {
+  font-family: 'Payment Geist Mono', monospace;
+  white-space: nowrap;
+}
+.ap-report-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+.ap-report-mini-stats > div {
+  padding: 12px;
+  border: 1px solid #e4e4e4;
+  border-radius: 12px;
+  background: #f8f8f8;
+}
+.ap-report-mini-stats p {
+  color: #6b6b6b;
+}
+.ap-report-mini-stats strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  margin-top: 4px;
+}
+.ap-report-mini-stats .ap-kpi-tag {
+  margin-top: 12px;
+}
+.ap-monthly-risk {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.ap-monthly-risk > section {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border: 0;
+}
+.ap-monthly-risk > section:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.ap-monthly-risk p {
+  font-size: 16px;
+  line-height: 24px;
+}
+.ap-monthly-risk strong {
+  font:
+    500 28px/36px 'Payment Geist Mono',
+    monospace;
+  overflow-wrap: anywhere;
+}
+.ap-monthly-risk small {
+  font-size: 12px;
+  color: #6b6b6b;
+}
+.ap-report-section-options {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.ap-report-section-options legend {
+  margin-bottom: 8px;
+}
+.ap-report-section-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ap-report-section-options input {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #cfcfcf;
+  border-radius: 6px;
+  position: relative;
+}
+.ap-report-section-options input:checked {
+  background: #111;
+  border-color: #111;
+}
+.ap-report-section-options input:checked::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 12px;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(45deg);
+  left: 7px;
+  top: 3px;
+}
+.ap-report-period {
+  padding: 0;
+  overflow: auto;
+  max-height: calc(100dvh - 24px);
+}
+.ap-report-period > header {
+  display: flex;
+  padding: 12px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.ap-report-period .date-range {
+  position: static;
+  width: 100%;
+  box-shadow: none;
+  border: 0;
+  max-width: 100%;
+}
+@media (max-width: 1200px) {
+  .ap-monthly-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ap-weekly-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ap-weekly-summary > .ap-detail-card {
+    height: auto;
+    min-height: 300px;
+  }
+}
+@media (max-width: 1000px) {
+  .ap-report-detail .ap-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ap-report-detail .ap-kpi > p {
+    padding-right: 0;
+    margin-bottom: 36px;
+  }
+}
+@media (max-width: 700px) {
+  .ap-report-detail .ap-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ap-report-detail .ap-kpi > p {
+    padding-right: 90px;
+    margin-bottom: 0;
+  }
+  .ap-monthly-financial {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ap-monthly-financial dl {
+    width: 100%;
+  }
+  .ap-monthly-risk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ap-monthly-risk > section,
+  .ap-monthly-risk > section:nth-child(-n + 2) {
+    grid-column: span 1;
+  }
+  .ap-weekly-rate-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ap-report-mini-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ap-report-mini-stats strong {
+    font-size: 24px;
+  }
+}
+@media print {
+  .ap-report-detail .ap-weekly-flags {
+    max-height: none;
+    overflow: visible;
+  }
+  .ap-report-detail .ap-weekly-summary > .ap-detail-card {
+    height: auto;
+  }
+  .ap-print-only .ap-report-data-table {
+    min-width: 0;
+    font-size: 10px;
+  }
+  .ap-print-only .ap-report-table {
+    break-inside: auto;
+  }
+  .ap-print-only .ap-report-table thead {
+    display: table-header-group;
+  }
+  .ap-print-only .ap-report-table tr {
+    break-inside: avoid;
+  }
+}
+
+.ap-monthly-risk .ap-report-icon {
+  width: 40px;
+  height: 40px;
+  border: 0;
+}
+.ap-report-monthly .ap-monthly-settlements > .ap-report-mini-stats strong {
+  font:
+    500 24px/32px 'Payment Geist Mono',
+    monospace;
+}
+
+.ap-report-detail .ap-kpi > .ap-kpi-tag:not([data-tone]) {
+  background: #f0f0f0;
+}
+.ap-report-table td:not(.ap-mono) {
+  font-weight: 500;
+}

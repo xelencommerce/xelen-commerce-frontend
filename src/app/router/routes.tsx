@@ -113,6 +113,33 @@ export const routeConfig: RouteObject[] = [
             }),
           },
           {
+            path: routes.adminProductsStore,
+            lazy: async () => ({
+              Component: (await import('@/features/admin/products-store'))
+                .ProductsStoreLayout,
+            }),
+            children: [
+              {
+                index: true,
+                lazy: async () => ({
+                  Component: (await import('@/features/admin/products-store'))
+                    .ProductsStorePage,
+                }),
+              },
+              ...[
+                'products/:productId',
+                'inventory/:inventoryId',
+                'orders/:orderId',
+              ].map((path) => ({
+                path,
+                lazy: async () => ({
+                  Component: (await import('@/features/admin/products-store'))
+                    .ProductsStorePage,
+                }),
+              })),
+            ],
+          },
+          {
             path: routes.adminMerchantProfile,
             lazy: async () => ({
               Component: (await import('@/features/admin/merchant-profile'))
