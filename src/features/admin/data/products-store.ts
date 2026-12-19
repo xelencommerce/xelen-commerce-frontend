@@ -1,3 +1,4 @@
+import { storeCustomerRows } from './store-customers';
 import type {
   StoreRow,
   StoreSection,
@@ -464,9 +465,10 @@ const reference: Record<Exclude<StoreSection, 'customers'>, StoreRow[]> = {
   returns: returnReference,
 };
 export function storeSampleRows(
-  section: Exclude<StoreSection, 'customers'>,
+  section: StoreSection,
   merchant: StoreMerchant,
 ): StoreRow[] {
+  if (section === 'customers') return storeCustomerRows(merchant);
   const first = reference[section];
   const defaultStore = merchant.id === 'giant-supply';
   const count =

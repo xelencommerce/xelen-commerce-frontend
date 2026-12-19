@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ListFilter } from 'lucide-react';
+import { ListFilter, Users } from 'lucide-react';
 import { useNavigate, useOutletContext } from 'react-router';
 import { Modal } from '@/components/common/Modal';
 import { Button } from '@/components/ui/Button';
@@ -9,14 +9,14 @@ import {
   PaymentEmptyState,
 } from '../payments/PaymentListPanel';
 import { PaymentKpis } from '../payments/PaymentKpis';
+import { StoreTabs } from './StoreTabs';
+import { StoreSegments } from './StoreSegments';
+import { storeCustomerKpis } from '../../data/store-customers';
 import { StoreHeader } from './StoreHeader';
 import { StoreFilters, StoreFilterChips } from './StoreFilters';
 import { StoreTable } from './StoreTable';
-import { StoreBadge } from './StoreBadge';
-import { StoreFacts } from './StorePrimitives';
 import { StoreNotice } from './StoreNotice';
 import {
-  storeSectionLabels,
   inventoryKpis,
   orderKpis,
   returnKpis,
@@ -27,16 +27,10 @@ import {
   filterStoreRows,
   storeFilterParams,
   emptyStoreFilters,
-  customerReadView,
-  storeDate,
 } from '../../lib/products-store';
 import { useStore } from '../../lib/store-context';
 import type { StoreRow, StoreSection } from '../../types/products-store';
-export function StoreListWorkspace({
-  section,
-}: {
-  section: Exclude<StoreSection, 'customers'>;
-}) {
+export function StoreListWorkspace({ section }: { section: StoreSection }) {
   const state = useStoreQuery(section);
   const { remove } = useStore();
   const { onDetails } = useOutletContext<AdminShellActions>();
@@ -46,8 +40,9 @@ export function StoreListWorkspace({
   const anchor = useRef<HTMLButtonElement>(null);
   const [deleting, setDeleting] = useState<StoreRow | null>(null);
   const cancelDelete = useCallback(() => setDeleting(null), []);
-  const [returnRow, setReturnRow] = useState<StoreRow | null>(null);
-  const closeReturn = useCallback(() => setReturnRow(null), []);
+  const [segmentsOpen, setSegmentsOpen] = useState(false);
+  const segmentAnchor = useRef<HTMLButtonElement>(null);
+  const closeSegments = useCallback(() => setSegmentsOpen(false), []);
   const filtered = filterStoreRows(
     state.rows,
     state.query,
@@ -57,10 +52,6 @@ export function StoreListWorkspace({
   const page = state.pageFor(filtered.length);
   const config = storeTableConfig[section];
   const view = (row: StoreRow) => {
-    if (section === 'returns') {
-      setReturnRow(row);
-      return;
-    }
     const path = section === 'catalogue' ? 'products' : section;
     const next = new URLSearchParams(state.params);
     next.set('tab', section);
@@ -74,39 +65,19 @@ export function StoreListWorkspace({
     );
   };
   const kpis =
-    section === 'inventory'
-      ? inventoryKpis
-      : section === 'orders'
-        ? orderKpis
-        : section === 'returns'
-          ? returnKpis
-          : null;
+    section === 'customers'
+      ? storeCustomerKpis
+      : section === 'inventory'
+        ? inventoryKpis
+        : section === 'orders'
+          ? orderKpis
+          : section === 'returns'
+            ? returnKpis
+            : null;
   return (
     <>
       <StoreHeader subtitle={section === 'catalogue'} />
-      <nav className="ap-tabs ps-tabs" aria-label="Products and store sections">
-        {Object.entries(storeSectionLabels).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            aria-current={key === section ? 'page' : undefined}
-            onClick={() => {
-              if (key === 'customers') {
-                void navigate(customerReadView);
-                return;
-              }
-              const next = new URLSearchParams();
-              next.set('tab', key);
-              for (const name of ['store', 'sidebar'])
-                if (state.params.get(name))
-                  next.set(name, state.params.get(name)!);
-              void navigate('/admin/products-store?' + next.toString());
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+      <StoreTabs section={section} />
       <StoreNotice />
       {kpis && <PaymentKpis items={kpis} />}
       <PaymentListPanel
@@ -125,17 +96,32 @@ export function StoreListWorkspace({
         onPage={(page) => state.change({ page: String(page) })}
         onSize={(size) => state.change({ size: String(size) })}
         tools={
-          <Button
-            ref={anchor}
-            variant="secondary"
-            className="ap-button"
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            onClick={() => setOpen((value) => !value)}
-          >
-            <ListFilter size={20} />
-            Filters
-          </Button>
+          <>
+            <Button
+              ref={anchor}
+              variant="secondary"
+              className="ap-button ps-store-filter-button"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              onClick={() => setOpen((value) => !value)}
+            >
+              <ListFilter size={20} />
+              Filters
+            </Button>
+            {section === 'customers' && (
+              <Button
+                ref={segmentAnchor}
+                className="ap-button ps-segment-toggle"
+                variant="secondary"
+                aria-haspopup="dialog"
+                aria-expanded={segmentsOpen}
+                onClick={() => setSegmentsOpen((v) => !v)}
+              >
+                <Users size={20} />
+                Segment
+              </Button>
+            )}
+          </>
         }
         chips={
           <StoreFilterChips
@@ -227,29 +213,12 @@ export function StoreListWorkspace({
           </footer>
         </Modal>
       )}
-      {returnRow && (
-        <Modal
-          title={'Return ' + returnRow.id}
-          description="Only supplied return-request fields are available. No refund or return processing is connected."
-          onClose={closeReturn}
-          className="ap-refund-modal"
-        >
-          <StoreFacts
-            rows={[
-              ['Order ID', returnRow.orderId ?? 'Not supplied'],
-              ['Customer', returnRow.customer ?? '—'],
-              ['Item', returnRow.title],
-              ['Reason', returnRow.reason ?? '—'],
-              ['Status', <StoreBadge status={returnRow.status} />],
-              ['Request date', storeDate(returnRow.date)],
-            ]}
-          />
-          <footer>
-            <Button className="ap-button" onClick={closeReturn}>
-              Close
-            </Button>
-          </footer>
-        </Modal>
+      {segmentsOpen && (
+        <StoreSegments
+          anchor={segmentAnchor}
+          onClose={closeSegments}
+          rows={state.rows}
+        />
       )}
     </>
   );

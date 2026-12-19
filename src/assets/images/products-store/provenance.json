@@ -1,7 +1,22 @@
 {
   "source": "User-authorized public Figma prototypes",
   "fileKey": "AvbnG0nM6qLZGDXOtJkdmW",
-  "nodes": ["1430:21915", "1436:65167", "1492:23661"],
+  "nodes": [
+    "1430:21915",
+    "1436:65167",
+    "1492:23661",
+    "1493:24547",
+    "1534:26204"
+  ],
   "method": "Cropped visible artwork from native-width prototype screenshots. Original asset exports and layer metadata unavailable through permission-denied MCP. No generated replacement photography.",
-  "limits": "Main photograph 510x360; alternate views are visible 76x68 thumbnails and have limited enlargement quality. Store marks 48x48, customer photo 40x40."
+  "limits": "Main photograph 510x360; alternate views are visible 76x68 thumbnails and have limited enlargement quality. Store marks 48x48, customer photo 40x40.",
+  "followup": {
+    "date": "2026-12-18",
+    "return-condition-1.webp": [1065, 312, 72, 72],
+    "return-condition-2.webp": [1145, 312, 72, 72],
+    "return-condition-3.webp": [1225, 312, 72, 72],
+    "store-sarah-portrait.webp": [1212, 247, 72, 72],
+    "sourceCache": "requested-products-store-followup",
+    "limitations": "Native-size screenshot crops; original image exports unavailable. No AI-generated replacements."
+  }
 }

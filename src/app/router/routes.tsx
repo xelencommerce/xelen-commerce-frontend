@@ -130,6 +130,8 @@ export const routeConfig: RouteObject[] = [
                 'products/:productId',
                 'inventory/:inventoryId',
                 'orders/:orderId',
+                'returns/:returnId',
+                'customers/:storeCustomerId',
               ].map((path) => ({
                 path,
                 lazy: async () => ({
@@ -138,6 +140,13 @@ export const routeConfig: RouteObject[] = [
                 }),
               })),
             ],
+          },
+          {
+            path: routes.adminSubscriptions,
+            lazy: async () => ({
+              Component: (await import('@/features/admin/subscriptions'))
+                .SubscriptionsPage,
+            }),
           },
           {
             path: routes.adminMerchantProfile,

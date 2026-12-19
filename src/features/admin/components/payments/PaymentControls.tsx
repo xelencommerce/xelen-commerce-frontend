@@ -47,6 +47,8 @@ export function PaymentSelect({
   multiple = true,
   menuClassName = '',
   menuOffset = 8,
+  menuWidth,
+  menuAlign = 'end',
 }: {
   label: string;
   options: { value: string; label: string }[];
@@ -56,6 +58,8 @@ export function PaymentSelect({
   multiple?: boolean;
   menuClassName?: string;
   menuOffset?: number;
+  menuWidth?: number;
+  menuAlign?: 'start' | 'end';
 }) {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -98,7 +102,8 @@ export function PaymentSelect({
         <AnchoredPopover
           anchor={anchor}
           title={`${label} options`}
-          width={width}
+          width={menuWidth ?? width}
+          align={menuAlign}
           menu
           offset={menuOffset}
           portal={false}

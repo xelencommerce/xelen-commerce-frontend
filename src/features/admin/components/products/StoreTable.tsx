@@ -23,7 +23,7 @@ export function StoreTable({
   onDelete,
   onShare,
 }: {
-  section: Exclude<StoreSection, 'customers'>;
+  section: StoreSection;
   rows: StoreRow[];
   sort: StoreSort | null;
   onSort: (key: StoreSortKey) => void;
@@ -61,11 +61,14 @@ export function StoreTable({
             {String(value)}
           </button>
         );
-      if (col.key === 'date') return storeDate(String(value));
+      if (col.key === 'date' || col.key === 'lastPurchase')
+        return storeDate(String(value));
       if (
         (col.key === 'title' &&
-          (section === 'catalogue' || section === 'inventory')) ||
-        (col.key === 'id' && section === 'orders')
+          (section === 'catalogue' ||
+            section === 'inventory' ||
+            section === 'customers')) ||
+        (col.key === 'id' && (section === 'orders' || section === 'returns'))
       )
         return (
           <button
@@ -86,7 +89,9 @@ export function StoreTable({
         ? 'inventory'
         : section === 'orders'
           ? 'order'
-          : 'return';
+          : section === 'customers'
+            ? 'customer'
+            : 'return';
   return (
     <PaymentDataTable
       rows={rows}
@@ -104,10 +109,20 @@ export function StoreTable({
               : [
                   {
                     action: 'view',
-                    label: 'View ' + noun + ' details',
+                    label:
+                      section === 'returns'
+                        ? 'View return request'
+                        : 'View ' + noun + ' details',
                     icon: Eye,
                   },
-                  { action: 'delete', label: 'Delete ' + noun, icon: Trash2 },
+                  {
+                    action: 'delete',
+                    label:
+                      section === 'returns'
+                        ? 'Delete request'
+                        : 'Delete ' + noun,
+                    icon: Trash2,
+                  },
                 ]
           }
           onAction={(action) =>

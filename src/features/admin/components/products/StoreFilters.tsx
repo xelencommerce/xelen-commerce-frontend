@@ -31,14 +31,25 @@ export function StoreFilters({
 }) {
   const [draft, setDraft] = useState<Filters>({
     ...value,
-    minimum: value.minimum || (section === 'catalogue' ? '24' : '0'),
+    minimum:
+      section === 'returns'
+        ? ''
+        : value.minimum || (section === 'catalogue' ? '24' : '0'),
+    from: value.from || (section === 'returns' ? '2027-07-01' : ''),
+    to: value.to || (section === 'returns' ? '2027-07-30' : ''),
+    minOrders: value.minOrders || (section === 'customers' ? '1' : ''),
+    maxOrders: value.maxOrders || (section === 'customers' ? '50' : ''),
     maximum:
-      value.maximum ||
-      (section === 'catalogue'
-        ? '240'
-        : section === 'inventory'
-          ? '2500'
-          : '1000'),
+      section === 'returns'
+        ? ''
+        : value.maximum ||
+          (section === 'catalogue'
+            ? '240'
+            : section === 'inventory'
+              ? '2500'
+              : section === 'customers'
+                ? '5000'
+                : '1000'),
   });
   const [error, setError] = useState('');
   const amounts = section !== 'returns';
@@ -80,6 +91,29 @@ export function StoreFilters({
               />
             </div>
           ))}
+          {section === 'customers' && (
+            <>
+              <StoreRange
+                label="orders"
+                currency={false}
+                minimum={draft.minOrders}
+                maximum={draft.maxOrders}
+                maximumLimit={50}
+                onChange={({ minimum, maximum }) =>
+                  setDraft({ ...draft, minOrders: minimum, maxOrders: maximum })
+                }
+              />
+              <PaymentDateField
+                label="Date range"
+                name="Customer purchase date range"
+                referenceStart="2027-07-01"
+                referenceEnd="2027-07-30"
+                from={draft.from}
+                to={draft.to}
+                onChange={(range) => setDraft({ ...draft, ...range })}
+              />
+            </>
+          )}
           {amounts && (
             <div className="ps-range-field">
               <div className="ps-range-labels">
@@ -89,7 +123,9 @@ export function StoreFilters({
                     ? 'stock'
                     : section === 'orders'
                       ? 'order value'
-                      : 'price'}
+                      : section === 'customers'
+                        ? 'total spend'
+                        : 'price'}
                 </span>
                 <span>
                   Max{' '}
@@ -97,11 +133,14 @@ export function StoreFilters({
                     ? 'stock'
                     : section === 'orders'
                       ? 'order value'
-                      : 'price'}
+                      : section === 'customers'
+                        ? 'total spend'
+                        : 'price'}
                 </span>
               </div>
               <PaymentAmountField
                 currency={section !== 'inventory'}
+                name={section === 'customers' ? 'total spend' : 'amount'}
                 minimum={draft.minimum}
                 maximum={draft.maximum}
                 sliderMaximum={
@@ -109,7 +148,9 @@ export function StoreFilters({
                     ? 2500
                     : section === 'orders'
                       ? 1000
-                      : 400
+                      : section === 'customers'
+                        ? 5000
+                        : 400
                 }
                 onChange={(value) => setDraft({ ...draft, ...value })}
               />
@@ -117,7 +158,10 @@ export function StoreFilters({
           )}
           {(section === 'catalogue' || section === 'returns') && (
             <PaymentDateField
-              label={section === 'catalogue' ? 'Date Created' : 'Request date'}
+              label={section === 'catalogue' ? 'Date Created' : 'Date Range'}
+              {...(section === 'returns'
+                ? { referenceStart: '2027-07-01', referenceEnd: '2027-07-30' }
+                : {})}
               name="Store date range"
               from={draft.from}
               to={draft.to}
@@ -157,7 +201,8 @@ export function StoreFilterChips({
     (field) => value[field.key].length,
   );
   const range = !!value.minimum || !!value.maximum;
-  return selected.length || range || value.from ? (
+  const orders = !!value.minOrders || !!value.maxOrders;
+  return selected.length || range || orders || value.from ? (
     <div className="ap-filter-chips">
       {selected.map((field) => (
         <button
@@ -166,21 +211,37 @@ export function StoreFilterChips({
           onClick={() => onChange({ ...value, [field.key]: [] })}
           aria-label={'Remove ' + field.label + ' filter'}
         >
-          {field.label}
+          {section === 'returns'
+            ? field.label.replace('Return ', '')
+            : field.label}
           {value[field.key].length > 1
             ? ' (' + value[field.key].length + ')'
             : ': ' + value[field.key][0]}
           <X size={15} />
         </button>
       ))}
+      {orders && (
+        <button
+          type="button"
+          aria-label="Remove order count filter"
+          onClick={() => onChange({ ...value, minOrders: '', maxOrders: '' })}
+        >
+          Orders: {value.minOrders || '0'} – {value.maxOrders || 'Any'}
+          <X size={15} />
+        </button>
+      )}
       {range && (
         <button
           type="button"
           onClick={() => onChange({ ...value, minimum: '', maximum: '' })}
           aria-label="Remove range filter"
         >
-          {section === 'inventory' ? 'Stock' : 'Value'}:{' '}
-          {section === 'inventory' ? '' : '$'}
+          {section === 'inventory'
+            ? 'Stock'
+            : section === 'customers'
+              ? 'Total spend'
+              : 'Value'}
+          : {section === 'inventory' ? '' : '$'}
           {value.minimum || '0'} – {section === 'inventory' ? '' : '$'}
           {value.maximum || 'Any'}
           <X size={15} />
@@ -192,10 +253,45 @@ export function StoreFilterChips({
           onClick={() => onChange({ ...value, from: '', to: '' })}
           aria-label="Remove date filter"
         >
-          {value.from} – {value.to}
+          {value.from === '2027-07-01' && value.to === '2027-07-30'
+            ? 'Date: Last 30 days'
+            : `${value.from} – ${value.to}`}
           <X size={15} />
         </button>
       )}
     </div>
   ) : null;
+}
+
+function StoreRange({
+  label,
+  currency,
+  minimum,
+  maximum,
+  maximumLimit,
+  onChange,
+}: {
+  label: string;
+  currency: boolean;
+  minimum: string;
+  maximum: string;
+  maximumLimit: number;
+  onChange: (value: { minimum: string; maximum: string }) => void;
+}) {
+  return (
+    <div className="ps-range-field">
+      <div className="ps-range-labels">
+        <span>Min {label}</span>
+        <span>Max {label}</span>
+      </div>
+      <PaymentAmountField
+        name={label}
+        currency={currency}
+        minimum={minimum}
+        maximum={maximum}
+        sliderMaximum={maximumLimit}
+        onChange={onChange}
+      />
+    </div>
+  );
 }

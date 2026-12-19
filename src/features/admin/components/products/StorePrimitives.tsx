@@ -12,10 +12,12 @@ export function StoreCard({
 }) {
   return (
     <section className={'dashboard-card ps-detail-card ' + className}>
-      <header>
-        <h2>{title}</h2>
-        {aside}
-      </header>
+      {title && (
+        <header>
+          <h2>{title}</h2>
+          {aside}
+        </header>
+      )}
       {children}
     </section>
   );

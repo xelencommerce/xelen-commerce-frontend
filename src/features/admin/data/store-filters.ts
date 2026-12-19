@@ -21,6 +21,15 @@ export function storeFilterDefinitions(
         .filter((value): value is string => typeof value === 'string'),
     ),
   ];
+  if (section === 'customers')
+    return [
+      {
+        key: 'locations',
+        label: 'Location',
+        placeholder: 'All Locations',
+        options: unique('location'),
+      },
+    ];
   if (section === 'orders')
     return [
       {
@@ -53,15 +62,21 @@ export function storeFilterDefinitions(
     return [
       {
         key: 'statuses',
-        label: 'Status',
+        label: 'Return Status',
         placeholder: 'All Statuses',
         options: ['Requested', 'Approved', 'Refunded', 'Rejected'],
       },
       {
         key: 'reasons',
-        label: 'Reason',
+        label: 'Return Reason',
         placeholder: 'All Reasons',
         options: unique('reason'),
+      },
+      {
+        key: 'customers',
+        label: 'Customer',
+        placeholder: 'All Customers',
+        options: unique('customer'),
       },
     ];
   return [

@@ -8,7 +8,7 @@ import {
   type PaymentColumn,
 } from '../payments/PaymentDataTable';
 import { orderLineItems, orderTimeline } from '../../data/store-details';
-import { storeDate, customerReadView } from '../../lib/products-store';
+import { storeDate } from '../../lib/products-store';
 import { paymentMoney } from '../../lib/payments';
 import type { StoreRow } from '../../types/products-store';
 export function StoreOrderDetails({ row }: { row: StoreRow }) {
@@ -122,7 +122,11 @@ export function StoreOrderDetails({ row }: { row: StoreRow }) {
           </div>
           <Link
             className="ps-customer-link"
-            to={known ? customerReadView + '/CUS-10480' : customerReadView}
+            to={
+              known
+                ? '/admin/products-store/customers/CUS-10482'
+                : '/admin/products-store?tab=customers'
+            }
           >
             View customer {known ? 'profile' : 'list'}
             <ArrowRight size={23} />

@@ -5,9 +5,9 @@ import { storeTableConfig } from '../data/store-tables';
 import { useStore } from '../lib/store-context';
 import { readStoreFilters, stockLevel } from '../lib/products-store';
 import type { StoreSection, StoreSort } from '../types/products-store';
-export function useStoreQuery(section: Exclude<StoreSection, 'customers'>) {
+export function useStoreQuery(section: StoreSection) {
   const [params, setParams] = useSearchParams();
-  const { merchant, removed, stock } = useStore();
+  const { merchant, removed, stock, returnDecisions } = useStore();
   const reference = useMemo(
     () => storeSampleRows(section, merchant),
     [section, merchant],
@@ -17,6 +17,8 @@ export function useStoreQuery(section: Exclude<StoreSection, 'customers'>) {
       reference
         .filter((row) => !removed.has(row.kind + ':' + row.id))
         .map((row) => {
+          if (section === 'returns' && returnDecisions[row.id])
+            return { ...row, status: returnDecisions[row.id]! };
           const change = stock[row.id];
           if (section !== 'inventory' || !change) return row;
           const next = {
@@ -27,7 +29,7 @@ export function useStoreQuery(section: Exclude<StoreSection, 'customers'>) {
           };
           return { ...next, status: stockLevel(next) };
         }),
-    [reference, removed, stock, section],
+    [reference, removed, stock, section, returnDecisions],
   );
   const key = storeTableConfig[section].columns.find(
     (col) => col.sort && col.key === params.get('sort'),

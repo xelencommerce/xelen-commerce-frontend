@@ -18,15 +18,26 @@ export function ProfileChat({
   onTab,
   merchantName,
   onUnavailable,
+  reference,
 }: {
+  reference?: {
+    name: string;
+    portrait: string;
+    description: string;
+    regionLabel: string;
+    messages: ProfileMessage[];
+    notes: ProfileMessage[];
+  };
   notes: boolean;
   onTab: (notes: boolean) => void;
   merchantName: string;
   onUnavailable: (title: string) => void;
 }) {
   const { user } = useAuth();
-  const [messages, setMessages] = useState(profileMessages);
-  const [internalNotes, setNotes] = useState(profileNotes);
+  const [messages, setMessages] = useState(
+    reference?.messages ?? profileMessages,
+  );
+  const [internalNotes, setNotes] = useState(reference?.notes ?? profileNotes);
   const [message, setMessage] = useState('');
   const [note, setNote] = useState('');
   const [notice, setNotice] = useState('');
@@ -63,14 +74,17 @@ export function ProfileChat({
   return (
     <section
       className="amp-chat"
-      aria-label="Merchant conversation"
+      aria-label={reference?.regionLabel ?? 'Merchant conversation'}
       data-notes={notes}
     >
       <header>
-        <img src={storeMark} alt="" />
+        <img src={reference?.portrait ?? storeMark} alt="" />
         <div>
-          <h2>Emma Wilson</h2>
-          <p>{merchantName} · Account #ACC-B829-014</p>
+          <h2>{reference?.name ?? 'Emma Wilson'}</h2>
+          <p>
+            {reference?.description ??
+              `${merchantName} · Account #ACC-B829-014`}
+          </p>
         </div>
         <ProfileBadge tone="green">● Open</ProfileBadge>
         <button

@@ -8,11 +8,9 @@ import {
   type StoreSort,
 } from '../types/products-store';
 import { paymentCsvRows } from './payments';
-export function storeSection(
-  value: string | null,
-): Exclude<StoreSection, 'customers'> {
-  return storeSections.includes(value as StoreSection) && value !== 'customers'
-    ? (value as Exclude<StoreSection, 'customers'>)
+export function storeSection(value: string | null): StoreSection {
+  return storeSections.includes(value as StoreSection)
+    ? (value as StoreSection)
     : 'catalogue';
 }
 export const emptyStoreFilters = (): StoreFilters => ({
@@ -25,6 +23,10 @@ export const emptyStoreFilters = (): StoreFilters => ({
   shipping: [],
   reasons: [],
   segments: [],
+  customers: [],
+  locations: [],
+  minOrders: '',
+  maxOrders: '',
   minimum: '',
   maximum: '',
   from: '',
@@ -34,7 +36,7 @@ export function readStoreFilters(params: URLSearchParams): StoreFilters {
   const filters = emptyStoreFilters();
   for (const key of storeFilterKeys)
     filters[key] = (params.get(key) ?? '').split('|').filter(Boolean);
-  for (const key of ['minimum', 'maximum'] as const) {
+  for (const key of ['minimum', 'maximum', 'minOrders', 'maxOrders'] as const) {
     const value = params.get(key) ?? '';
     filters[key] = /^\d+(?:\.\d{1,2})?$/.test(value) ? value : '';
   }
@@ -49,7 +51,14 @@ export function storeFilterParams(
 ): Record<string, string | null> {
   const result: Record<string, string | null> = {};
   for (const key of storeFilterKeys) result[key] = value[key].join('|') || null;
-  for (const key of ['minimum', 'maximum', 'from', 'to'] as const)
+  for (const key of [
+    'minimum',
+    'maximum',
+    'minOrders',
+    'maxOrders',
+    'from',
+    'to',
+  ] as const)
     result[key] = value[key] || null;
   return result;
 }
@@ -74,6 +83,14 @@ export function validateStoreFilters(
     !validRange({ start: value.from, end: value.to })
   )
     return 'Choose valid start and end dates.';
+  for (const v of [value.minOrders, value.maxOrders])
+    if (v && !/^\d+$/.test(v)) return 'Enter nonnegative whole order counts.';
+  if (
+    value.minOrders &&
+    value.maxOrders &&
+    Number(value.minOrders) > Number(value.maxOrders)
+  )
+    return 'Minimum orders must not exceed maximum orders.';
   return null;
 }
 export function stockLevel(row: StoreRow): string {
@@ -112,6 +129,9 @@ export function filterStoreRows(
           row.customer,
           row.variant,
           row.orderId,
+          row.email,
+          row.phone,
+          row.location,
         ].some((value) => value?.toLocaleLowerCase().includes(text))) &&
       match(filters.statuses, row.status) &&
       match(filters.categories, row.category) &&
@@ -121,12 +141,22 @@ export function filterStoreRows(
       match(filters.fulfillments, row.fulfillment) &&
       match(filters.shipping, row.shipping) &&
       match(filters.reasons, row.reason) &&
-      (!filters.minimum ||
+      match(filters.customers, row.customer) &&
+      match(filters.locations, row.location) &&
+      (!filters.minOrders ||
+        (row.orders !== undefined &&
+          row.orders >= Number(filters.minOrders))) &&
+      (!filters.maxOrders ||
+        (row.orders !== undefined &&
+          row.orders <= Number(filters.maxOrders))) &&
+      (row.kind === 'returns' ||
+        !filters.minimum ||
         (amount !== undefined && amount >= Number(filters.minimum))) &&
-      (!filters.maximum ||
+      (row.kind === 'returns' ||
+        !filters.maximum ||
         (amount !== undefined && amount <= Number(filters.maximum))) &&
-      (!filters.from || row.date >= filters.from) &&
-      (!filters.to || row.date <= filters.to)
+      (!filters.from || (row.lastPurchase ?? row.date) >= filters.from) &&
+      (!filters.to || (row.lastPurchase ?? row.date) <= filters.to)
     );
   });
   if (sort)

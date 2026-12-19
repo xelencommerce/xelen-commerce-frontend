@@ -35,6 +35,7 @@ export function DashboardSidebar({
   merchantsTo,
   paymentsTo,
   productsTo,
+  subscriptionsTo,
   onProfile,
 }: {
   collapsed: boolean;
@@ -48,6 +49,7 @@ export function DashboardSidebar({
   merchantsTo?: string;
   paymentsTo?: string;
   productsTo?: string;
+  subscriptionsTo?: string;
   onProfile?: () => void;
 }) {
   const aside = useRef<HTMLElement>(null);
@@ -160,7 +162,8 @@ export function DashboardSidebar({
             label === 'Dashboard' ||
             (label === 'Merchant Management' && merchantsTo) ||
             (label === 'Payments & Finances' && paymentsTo) ||
-            (label === 'Products & Store' && productsTo) ? (
+            (label === 'Products & Store' && productsTo) ||
+            (label === 'Subscription Management' && subscriptionsTo) ? (
               <NavLink
                 key={label}
                 to={
@@ -168,9 +171,11 @@ export function DashboardSidebar({
                     ? homeTo
                     : label === 'Merchant Management'
                       ? merchantsTo!
-                      : label === 'Products & Store'
-                        ? productsTo!
-                        : paymentsTo!
+                      : label === 'Subscription Management'
+                        ? subscriptionsTo!
+                        : label === 'Products & Store'
+                          ? productsTo!
+                          : paymentsTo!
                 }
                 end={label === 'Dashboard'}
                 className="dashboard-nav-item"

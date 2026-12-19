@@ -49,6 +49,8 @@ export const storeFilterKeys = [
   'shipping',
   'reasons',
   'segments',
+  'customers',
+  'locations',
 ] as const;
 export type StoreFilterKey = (typeof storeFilterKeys)[number];
 export type StoreFilters = Record<StoreFilterKey, string[]> & {
@@ -56,6 +58,8 @@ export type StoreFilters = Record<StoreFilterKey, string[]> & {
   maximum: string;
   from: string;
   to: string;
+  minOrders: string;
+  maxOrders: string;
 };
 export type StoreMerchant = {
   id: string;
@@ -75,4 +79,11 @@ export type StockHistoryRow = {
   total: number;
   actor: string;
   reason: string;
+};
+
+export type StoreSegment = {
+  id: string;
+  name: string;
+  rule: string;
+  value: string;
 };

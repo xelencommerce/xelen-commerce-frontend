@@ -8,9 +8,23 @@ export type StoreColumn = {
   mono?: boolean;
 };
 export const storeTableConfig: Record<
-  Exclude<StoreSection, 'customers'>,
+  StoreSection,
   { title: string; noun: string; columns: StoreColumn[] }
 > = {
+  customers: {
+    title: 'Customer Database',
+    noun: 'customers',
+    columns: [
+      { key: 'title', label: 'Name', width: 150 },
+      { key: 'email', label: 'Email', width: 188 },
+      { key: 'phone', label: 'Phone', width: 132 },
+      { key: 'location', label: 'Location', width: 124 },
+      { key: 'date', label: 'First purchase', width: 120 },
+      { key: 'lastPurchase', label: 'Last purchase', width: 120, sort: true },
+      { key: 'orders', label: 'Orders', width: 74, sort: true },
+      { key: 'amountCents', label: 'Total spend', width: 96, format: 'money' },
+    ],
+  },
   catalogue: {
     title: 'Product Catalogue',
     noun: 'products',

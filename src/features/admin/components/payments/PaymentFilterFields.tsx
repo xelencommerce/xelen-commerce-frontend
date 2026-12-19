@@ -10,9 +10,11 @@ export function PaymentAmountField({
   onChange,
   sliderMaximum = 10000,
   currency = true,
+  name = 'amount',
 }: {
   sliderMaximum?: number;
   currency?: boolean;
+  name?: string;
   minimum: string;
   maximum: string;
   onChange: (value: { minimum: string; maximum: string }) => void;
@@ -27,13 +29,13 @@ export function PaymentAmountField({
   );
   return (
     <fieldset className="ap-amount-field">
-      <legend>Amount range</legend>
+      <legend>{name} range</legend>
       <div>
         {(['minimum', 'maximum'] as const).map((key, index) => (
           <label key={key}>
             {currency && <span>$</span>}
             <input
-              aria-label={`${index === 0 ? 'Minimum' : 'Maximum'} amount`}
+              aria-label={`${index === 0 ? 'Minimum' : 'Maximum'} ${name}`}
               inputMode={currency ? 'decimal' : 'numeric'}
               placeholder={index ? 'No limit' : '0'}
               value={key === 'minimum' ? minimum : maximum}
@@ -55,7 +57,7 @@ export function PaymentAmountField({
       >
         <input
           type="range"
-          aria-label="Minimum amount slider"
+          aria-label={`Minimum ${name} slider`}
           min={0}
           max={sliderMaximum}
           step={1}
@@ -66,7 +68,7 @@ export function PaymentAmountField({
         />
         <input
           type="range"
-          aria-label="Maximum amount slider"
+          aria-label={`Maximum ${name} slider`}
           min={0}
           max={sliderMaximum}
           step={1}
@@ -82,12 +84,16 @@ export function PaymentAmountField({
 export function PaymentDateField({
   label = 'Date Range',
   name = 'Payment date range',
+  referenceStart = '2027-06-21',
+  referenceEnd = PAYMENTS_REFERENCE_TODAY,
   from,
   to,
   onChange,
 }: {
   label?: string;
   name?: string;
+  referenceStart?: string;
+  referenceEnd?: string;
   from: string;
   to: string;
   onChange: (range: { from: string; to: string }) => void;
@@ -96,7 +102,7 @@ export function PaymentDateField({
   const close = useCallback(() => setOpen(false), []);
   const text =
     from && to
-      ? from === '2027-06-21' && to === PAYMENTS_REFERENCE_TODAY
+      ? from === referenceStart && to === referenceEnd
         ? 'Last 30 days'
         : `${displayDate(from)} – ${displayDate(to)}`
       : 'Any date';
@@ -130,10 +136,10 @@ export function PaymentDateField({
       {open && (
         <DateRangePicker
           value={{
-            start: from || '2027-06-21',
-            end: to || PAYMENTS_REFERENCE_TODAY,
+            start: from || referenceStart,
+            end: to || referenceEnd,
           }}
-          today={PAYMENTS_REFERENCE_TODAY}
+          today={referenceEnd}
           onClose={close}
           onApply={(range) => {
             onChange({ from: range.start, to: range.end });

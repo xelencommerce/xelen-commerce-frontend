@@ -131,7 +131,7 @@ it('requires confirmation before removing an in-memory row and rejects unknown d
     await screen.findByRole('heading', { name: 'Record not found' }),
   ).toBeVisible();
 });
-it('shows only supplied order details and links the existing Sarah sample profile', async () => {
+it('shows only supplied order details and links the store-specific Sarah sample profile', async () => {
   setup('/admin/products-store/orders/ORD-2838');
   await screen.findByRole('heading', { name: 'Order ORD-2838' });
   expect(
@@ -140,7 +140,7 @@ it('shows only supplied order details and links the existing Sarah sample profil
   expect(screen.getByText('FedEx Express')).toBeVisible();
   expect(
     screen.getByRole('link', { name: 'View customer profile' }),
-  ).toHaveAttribute('href', '/admin/merchant-dashboard/customers/CUS-10480');
+  ).toHaveAttribute('href', '/admin/products-store/customers/CUS-10482');
 });
 it.each(['merchant', 'recovery'] as const)(
   'blocks %s access before any store record is rendered',

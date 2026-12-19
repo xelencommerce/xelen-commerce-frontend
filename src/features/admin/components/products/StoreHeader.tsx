@@ -118,6 +118,9 @@ export function StoreHeader({
   children,
   merchant = true,
   notifications = true,
+  description,
+  actions,
+  compact = false,
 }: {
   title?: string;
   subtitle?: boolean;
@@ -126,11 +129,20 @@ export function StoreHeader({
   children?: ReactNode;
   merchant?: boolean;
   notifications?: boolean;
+  description?: string;
+  actions?: AdminShellActions;
+  compact?: boolean;
 }) {
-  const { mobileOpen, onMenu, onUnavailable } =
-    useOutletContext<AdminShellActions>();
+  const context = useOutletContext<AdminShellActions>();
+  const { mobileOpen, onMenu, onUnavailable } = actions ?? context;
   return (
-    <header className={'ps-header' + (backTo ? ' ps-detail-header' : '')}>
+    <header
+      className={
+        'ps-header' +
+        (backTo ? ' ps-detail-header' : '') +
+        (compact ? ' ps-compact-header' : '')
+      }
+    >
       {backTo && (
         <Link className="ap-back" to={backTo}>
           <ArrowLeft size={22} />
@@ -154,10 +166,10 @@ export function StoreHeader({
               <h1>{title}</h1>
               <span className="dashboard-sample-label">Sample data</span>
             </div>
-            {subtitle && (
+            {(subtitle || description) && (
               <p>
-                Manage catalogue, inventory, orders and returns for each
-                merchant.
+                {description ??
+                  'Manage catalogue, inventory, orders and returns for each merchant.'}
               </p>
             )}
           </div>
