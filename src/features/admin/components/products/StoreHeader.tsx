@@ -164,7 +164,6 @@ export function StoreHeader({
           <div>
             <div className="ps-title">
               <h1>{title}</h1>
-              <span className="dashboard-sample-label">Sample data</span>
             </div>
             {(subtitle || description) && (
               <p>

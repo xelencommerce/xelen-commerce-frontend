@@ -1,7 +1,8 @@
 import type { ReactNode, ComponentProps } from 'react';
-import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { TrendingDown, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import type { Metric, Tone } from '../../types/dashboard';
 export function MerchantCard({
   children,
@@ -32,9 +33,9 @@ export function Badge({
   tone?: Tone;
 }) {
   return (
-    <span className="md-badge" data-tone={tone}>
+    <StatusBadge className="md-badge" tone={tone} data-tone={tone}>
       {children}
-    </span>
+    </StatusBadge>
   );
 }
 export function Trend({
@@ -51,9 +52,9 @@ export function Trend({
       aria-label={direction === 'up' ? 'Increase' : 'Decrease'}
     >
       {direction === 'up' ? (
-        <ArrowUpRight size={20} />
+        <TrendingUp size={20} />
       ) : (
-        <ArrowDownLeft size={20} />
+        <TrendingDown size={20} />
       )}
     </span>
   );

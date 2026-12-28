@@ -18,7 +18,9 @@ export function LoginPage() {
   );
   const error =
     login.error ??
-    (snapshot.status === 'anonymous' ? snapshot.error : undefined);
+    (snapshot.status === 'anonymous' && !snapshot.logoutPending
+      ? snapshot.error
+      : undefined);
   return (
     <GuestOnly eager>
       <AuthSection

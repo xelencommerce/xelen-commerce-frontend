@@ -321,6 +321,22 @@
 .auth-remember strong {
   font-weight: 500;
 }
+.auth-remember > label,
+.auth-remember-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.auth-remember-duration select {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
 .auth-signup-prompt {
   display: flex;
   flex-wrap: wrap;

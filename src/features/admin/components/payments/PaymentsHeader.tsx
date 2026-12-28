@@ -37,7 +37,6 @@ export function PaymentsHeader({
       <DashboardHeader
         title="Payments & Finances"
         greeting="Track every transaction, settlement and dispute across the platform."
-        sample
         navigationOpen={navigationOpen}
         onMenu={onMenu}
         onNotifications={() => onUnavailable('Notifications')}

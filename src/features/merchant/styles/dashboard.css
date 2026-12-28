@@ -71,7 +71,7 @@
   border-radius: 8px;
   border-width: 1px;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
   box-shadow: none;
@@ -263,7 +263,7 @@
   border-radius: 8px;
   color: #6b6b6b;
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 24px;
 }
 .md-periods button[aria-pressed='true'] {
@@ -481,7 +481,7 @@
   flex-shrink: 0;
 }
 .md-link-input > span {
-  font-size: 13px;
+  font-size: 14px;
   min-width: 0;
   flex: 1;
 }
@@ -493,7 +493,8 @@
   padding: 4px 10px;
   border-radius: 8px;
   background: #f1f1f1;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
 }
 .md-link-actions {
   display: grid;

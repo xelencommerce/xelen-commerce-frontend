@@ -161,7 +161,6 @@ function MerchantListWorkspace() {
           <DashboardHeader
             title="Merchant Management"
             greeting="Review, verify and manage every merchant on the platform."
-            sample
             navigationOpen={mobileOpen}
             onMenu={onMenu}
             onNotifications={() => onUnavailable('Notifications')}

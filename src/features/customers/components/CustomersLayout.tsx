@@ -67,12 +67,6 @@ export function CustomersLayout({ readOnly = false }: { readOnly?: boolean }) {
       <MerchantShell readOnly={readOnly}>
         {({ onMenu, onAction }) => (
           <>
-            {readOnly && (
-              <p className="customer-operator-notice">
-                Operator read view · fixed sample customers. No merchant account
-                is being accessed.
-              </p>
-            )}
             <Outlet
               context={{
                 onMenu,

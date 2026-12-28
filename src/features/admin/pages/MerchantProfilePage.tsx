@@ -122,7 +122,7 @@ function MerchantProfileWorkspace({ merchantId }: { merchantId: string }) {
                   <Menu size={22} />
                 </button>
                 <h1>Merchant Details</h1>
-                <span className="dashboard-sample-label">Sample data</span>
+
                 <button
                   type="button"
                   className="amp-notifications"

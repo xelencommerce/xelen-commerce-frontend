@@ -175,7 +175,7 @@ it('offers the approved subscription overview with actual sample filtering, no b
   await user.click(screen.getByRole('button', { name: 'Create Plan' }));
   expect(
     await screen.findByRole('dialog', { name: 'Create Plan' }),
-  ).toHaveTextContent('not connected');
+  ).toHaveTextContent('This action is currently unavailable.');
   expect(fixture.requests.every((r) => r.path.startsWith('/auth/'))).toBe(true);
 });
 it.each(['merchant', 'recovery'] as const)(

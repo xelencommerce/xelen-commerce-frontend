@@ -9,12 +9,14 @@ export function Modal({
   children,
   onClose,
   className = '',
+  initialFocus = 'first-control',
 }: {
   title: string;
   description?: string;
   children: ReactNode;
   onClose: () => void;
   className?: string;
+  initialFocus?: 'first-control' | 'dialog';
 }) {
   const titleId = useId();
   const descriptionId = useId();
@@ -29,7 +31,8 @@ export function Modal({
     const overflow = document.body.style.overflow;
     if (root) root.inert = true;
     document.body.style.overflow = 'hidden';
-    dialog.current?.querySelector<HTMLElement>('button')?.focus();
+    if (initialFocus === 'dialog') dialog.current?.focus();
+    else dialog.current?.querySelector<HTMLElement>('button')?.focus();
     const onKey = (event: KeyboardEvent) => {
       // A portalled child menu owns its keyboard interaction until it closes.
       if (document.activeElement?.closest('[data-anchored-popover]')) return;
@@ -45,7 +48,11 @@ export function Modal({
       ].filter((el) => !el.closest('[hidden]'));
       const first = elements[0],
         last = elements.at(-1);
-      if (event.shiftKey && document.activeElement === first) {
+      if (
+        event.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === dialog.current)
+      ) {
         event.preventDefault();
         last?.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -60,7 +67,7 @@ export function Modal({
       document.removeEventListener('keydown', onKey);
       previous?.focus();
     };
-  }, [onClose]);
+  }, [onClose, initialFocus]);
   return createPortal(
     <div
       className="modal-backdrop"
@@ -70,6 +77,7 @@ export function Modal({
     >
       <div
         ref={dialog}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

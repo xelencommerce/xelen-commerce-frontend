@@ -98,6 +98,7 @@ export function SubscriptionsWorkspace({
         noun="subscription plans"
         label="Subscription plans"
         total={subscriptionPlans.length}
+        showTotalLabel={false}
         filtered={rows.length}
         query={query}
         onSearch={(q) => change({ q: q || null })}
@@ -182,6 +183,7 @@ export function SubscriptionsWorkspace({
               {
                 label: 'Assigned merchants',
                 width: 150,
+                mono: true,
                 render: (p) => p.merchants,
               },
               {

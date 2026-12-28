@@ -23,9 +23,10 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  color: #6b6b6b;
+  color: #6e6e6e;
   font: inherit;
   white-space: nowrap;
+  font-weight: 500;
 }
 .ap-tabs button[aria-current='page'] {
   color: #111;
@@ -112,7 +113,7 @@
   background: #fff;
   color: #111;
   font:
-    400 14px/20px Geist,
+    500 14px/20px Geist,
     sans-serif;
   box-shadow: none;
 }
@@ -504,6 +505,7 @@
   font: inherit;
   text-decoration: none;
   cursor: pointer;
+  font-weight: 500;
 }
 .ap-text-button:hover {
   text-decoration: underline;
@@ -556,6 +558,7 @@
   height: 24px;
   color: #111;
   text-decoration: none;
+  font-weight: 500;
 }
 .ap-back svg {
   color: #6b6b6b;
@@ -662,15 +665,17 @@
 .ap-detail-list dd {
   margin: 0;
   overflow-wrap: anywhere;
+  font-weight: 500;
 }
 .ap-details-aside .ap-detail-list > div {
-  display: flex;
+  display: grid;
   justify-content: space-between;
   gap: 12px;
   align-items: flex-start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 122px);
 }
 .ap-details-aside .ap-detail-list dd {
-  text-align: right;
+  text-align: left;
 }
 .ap-identity-grid {
   display: grid;
@@ -706,7 +711,7 @@
 .ap-timeline {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -714,8 +719,10 @@
 .ap-timeline li {
   padding-left: 12px;
   border-left: 2px solid #36b86c;
+  font-weight: 500;
 }
 .ap-timeline time {
+  font-weight: 400;
   display: block;
   margin-top: 4px;
   color: #6b6b6b;
@@ -2105,5 +2112,11 @@
   background: #f0f0f0;
 }
 .ap-report-table td:not(.ap-mono) {
+  font-weight: 500;
+}
+
+.ap-pagination nav button,
+.ap-pagination select {
+  font-family: 'Geist Mono', monospace;
   font-weight: 500;
 }

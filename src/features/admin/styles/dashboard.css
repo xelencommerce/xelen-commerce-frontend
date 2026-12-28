@@ -92,8 +92,8 @@
   color: #111;
   font-family: inherit;
   font-size: 14px;
-  font-weight: 400;
-  line-height: 22px;
+  font-weight: 500;
+  line-height: 20px;
   box-shadow: none;
 }
 .admin-dashboard .dashboard-button:hover {
@@ -148,7 +148,7 @@
   display: flex;
   padding: 4px;
   height: 48px;
-  border: 1px solid var(--dashboard-border);
+  border: 0;
   border-radius: 12px;
   background: #fff;
 }
@@ -179,7 +179,7 @@
 .admin-dashboard .dashboard-notifications {
   width: 48px;
   height: 48px;
-  border: 1px solid #cfcfcf;
+  border: 0;
   border-radius: 12px;
   background: #fff;
 }
@@ -197,7 +197,7 @@
 }
 .dashboard-quick-actions h2 {
   font-size: 18px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 24px;
 }
 .dashboard-quick-actions > div {
@@ -334,6 +334,7 @@
   color: #111;
   font-size: 14px;
   line-height: 20px;
+  font-weight: 500;
 }
 .dashboard-text-button:hover {
   text-decoration: underline;
@@ -344,7 +345,7 @@
   list-style: none;
 }
 .dashboard-risk:not(.dashboard-risk--bento) .dashboard-risk-list {
-  margin-top: 10px;
+  margin-top: 1px;
 }
 .admin-dashboard .dashboard-payment:not(.dashboard-payment--bento) {
   padding-bottom: 17px;
@@ -445,7 +446,7 @@
 .dashboard-settlement-heading {
   margin-top: 12px !important;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 24px;
 }
 .dashboard-settlement-scroll {
@@ -476,6 +477,7 @@
 .dashboard-settlements th,
 .dashboard-settlements td {
   height: 49px;
+  padding-right: 0;
 }
 .dashboard-settlements td {
   text-align: right;
@@ -529,6 +531,7 @@
 .dashboard-merchant-scroll tbody td:last-child,
 .dashboard-merchant-scroll thead th:last-child {
   text-align: right;
+  padding-right: 0;
 }
 .dashboard-merchant-scroll tbody td:last-child button {
   justify-content: flex-end;
@@ -1176,7 +1179,7 @@
   font-weight: 500;
 }
 
-@media (1024px <= width < 1360px) {
+@media (1024px <= width < 1280px) {
   .dashboard-header {
     flex-direction: column;
   }
@@ -1597,11 +1600,14 @@
 }
 .dashboard-reference .dashboard-kpi-grid--bento .dashboard-kpi-value strong {
   font-size: 28px;
+  white-space: nowrap;
 }
 .dashboard-reference .dashboard-kpi-grid--bento .dashboard-kpi > p {
   margin-top: 8px;
 }
 .dashboard-reference .dashboard-gmv-card {
+  display: flex;
+  flex-direction: column;
   min-height: 396px;
 }
 .dashboard-gmv-card h2 {
@@ -1630,7 +1636,34 @@
 }
 .dashboard-line-chart--reference {
   position: relative;
+  flex: 1;
+  min-height: 240px;
   margin-top: 20px;
+}
+.dashboard-line-chart--reference > svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.dashboard-chart-y-labels,
+.dashboard-chart-x-labels {
+  color: var(--dashboard-muted);
+  font-size: 12px;
+  line-height: 16px;
+  pointer-events: none;
+}
+.dashboard-chart-y-labels span {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+}
+.dashboard-chart-x-labels {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 20px;
+  display: flex;
+  justify-content: space-between;
 }
 .dashboard-line-chart--reference .dashboard-chart-reading {
   position: absolute;
@@ -1721,23 +1754,23 @@
   margin-top: auto;
 }
 .dashboard-reference .dashboard-payment--bento .dashboard-payment-stat strong {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 16px;
+  line-height: 24px;
 }
 .dashboard-reference .dashboard-payment-donut .dashboard-donut-legend {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 4px;
   min-width: 0;
 }
 .dashboard-reference .dashboard-payment-donut .dashboard-donut-legend button {
-  font-size: 13px;
+  font-size: 14px;
   gap: 8px;
 }
 .dashboard-reference .dashboard-payment-donut .dashboard-donut-legend strong {
   white-space: nowrap;
   font-family: 'Geist Mono', monospace;
-  font-size: 12px;
+  font-size: 14px;
 }
 .dashboard-reference .dashboard-risk--bento .dashboard-risk-list {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1761,13 +1794,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 14px;
 }
 .dashboard-reference .dashboard-risk--bento .dashboard-risk-list p {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 13px;
+  font-size: 14px;
 }
 .dashboard-reference
   .dashboard-risk--bento
@@ -1785,7 +1818,7 @@
 .dashboard-reference .dashboard-donut-legend button > span[data-tone='info'] {
   background: #355dbc;
 }
-@media (max-width: 1359px) {
+@media (max-width: 1279px) {
   .dashboard-reference .dashboard-bento-top,
   .dashboard-bento-middle {
     grid-template-columns: minmax(0, 1fr);
@@ -1868,10 +1901,16 @@
 }
 .dashboard-reference .dashboard-kpi-grid--bento .dashboard-kpi h2 {
   line-height: 20px;
+  white-space: nowrap;
 }
-@media (min-width: 1360px) {
+@media (min-width: 1280px) {
   .dashboard-reference[data-sidebar-collapsed='true'] .dashboard-middle {
     grid-template-columns: minmax(0, 1.305fr) minmax(0, 1fr);
+  }
+}
+@media (1280px <= width < 1366px) {
+  .dashboard-reference .dashboard-kpi-grid--bento .dashboard-kpi {
+    padding-inline: 12px;
   }
 }
 @media (max-width: 1023px) {
@@ -1923,9 +1962,6 @@
 }
 .dashboard-reference .dashboard-line-chart--reference {
   margin-top: 0;
-}
-.dashboard-reference .dashboard-line-chart--reference svg text {
-  font-size: 17px;
 }
 .dashboard-reference .dashboard-donut-visual {
   width: 220px;

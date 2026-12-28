@@ -54,7 +54,6 @@ export function PaymentDetailHeader({
           <h1>
             {transaction ? 'Transaction' : 'Settlement'} {id}
           </h1>
-          <span className="dashboard-sample-label">Sample data</span>
         </div>
         <div className="ap-detail-actions">
           {record?.id === 'STL-88453' && (

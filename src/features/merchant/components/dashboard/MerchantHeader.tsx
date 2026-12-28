@@ -42,12 +42,6 @@ export function MerchantHeader({
           <div>
             <div className="md-heading-title">
               <h1>Dashboard</h1>
-              <span
-                className="md-sample-label"
-                title="Fixed Figma reference figures. Date selection does not change sample data."
-              >
-                Sample data
-              </span>
             </div>
             <p>Here’s how your store is doing today.</p>
           </div>

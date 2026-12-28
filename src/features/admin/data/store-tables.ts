@@ -31,15 +31,15 @@ export const storeTableConfig: Record<
     columns: [
       { key: 'title', label: 'Product name' },
       { key: 'sku', label: 'SKU', width: 88, mono: true },
-      { key: 'category', label: 'Category', width: 112 },
+      { key: 'category', label: 'Category', width: 128 },
       {
         key: 'status',
         label: 'Status',
-        width: 92,
+        width: 104,
         format: 'badge',
         sort: true,
       },
-      { key: 'amountCents', label: 'Price', width: 80, format: 'money' },
+      { key: 'amountCents', label: 'Price', width: 96, format: 'money' },
       { key: 'shareLink', label: 'Share link', width: 124 },
       {
         key: 'stock',

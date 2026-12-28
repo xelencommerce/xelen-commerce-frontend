@@ -68,7 +68,7 @@
 }
 .ps-header .ap-button.ps-export {
   border: 1px solid #cfcfcf;
-  font-weight: 400;
+  font-weight: 500;
   box-shadow: none;
 }
 .ps-header .ap-button.ps-adjust-button:disabled {
@@ -166,6 +166,7 @@
   color: inherit;
   font: inherit;
   white-space: inherit;
+  font-weight: 500;
 }
 .ps-text-button:hover {
   text-decoration: underline;
@@ -432,7 +433,7 @@
 .ps-order-timeline {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   list-style: none;
   padding: 0;
 }

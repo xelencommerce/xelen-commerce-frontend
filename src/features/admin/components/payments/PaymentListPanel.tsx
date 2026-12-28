@@ -19,6 +19,7 @@ export function PaymentListPanel({
   onSize,
   label,
   searchPlaceholder,
+  showTotalLabel = true,
 }: {
   title: string;
   noun: string;
@@ -35,6 +36,7 @@ export function PaymentListPanel({
   onSize: (size: number) => void;
   label: string;
   searchPlaceholder?: string;
+  showTotalLabel?: boolean;
 }) {
   return (
     <section className="dashboard-card ap-list-card" aria-label={label}>
@@ -48,7 +50,8 @@ export function PaymentListPanel({
                 {' of '}
               </>
             )}
-            {total.toLocaleString('en-US')} total {noun}
+            {total.toLocaleString('en-US')} {showTotalLabel ? 'total ' : ''}
+            {noun}
           </p>
         </div>
         <div className="ap-tools">

@@ -1,5 +1,5 @@
-import { Link, Navigate } from 'react-router';
-import type { PropsWithChildren } from 'react';
+import { Link, Navigate, useLocation } from 'react-router';
+import { useEffect, type PropsWithChildren } from 'react';
 import { routes } from '@/constants/routes';
 import {
   BlockingActivity,
@@ -163,8 +163,30 @@ export function MissingChallenge() {
 
 export function PendingLogoutNotice() {
   const { session, snapshot } = useAuth();
+  const isLogin = useLocation().pathname === routes.login;
   const retry = useAuthAction<void>(() => session.retryLogout());
-  if (!snapshot.logoutPending) return null;
+  useEffect(() => {
+    if (!isLogin || !snapshot.logoutPending) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let delay = 1000;
+    const finish = async () => {
+      try {
+        await session.retryLogout();
+      } catch {
+        if (!cancelled) {
+          timer = setTimeout(() => void finish(), delay);
+          delay = Math.min(delay * 2, 30000);
+        }
+      }
+    };
+    timer = setTimeout(() => void finish(), 0);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [isLogin, session, snapshot.logoutPending]);
+  if (!snapshot.logoutPending || isLogin) return null;
   return (
     <div className="auth-session-notice">
       <AuthFeedback tone="error">

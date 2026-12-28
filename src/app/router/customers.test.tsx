@@ -177,7 +177,9 @@ it('keeps operator samples read-only and rejects merchants from the Super Admin 
   const fixture = setup('/admin/merchant-dashboard/customers/CUS-10482', true);
   await screen.findByRole('heading', { name: 'Customer Details' });
   expect(screen.getByRole('button', { name: 'Add Note' })).toBeDisabled();
-  expect(screen.getByText(/Operator read view · fixed sample/)).toBeVisible();
+  expect(
+    screen.queryByText(/Operator read view · fixed sample/),
+  ).not.toBeInTheDocument();
   await act(() => fixture.router.navigate('/merchant/customers'));
   expect(
     await screen.findByRole('heading', { name: 'Workspace access required' }),

@@ -32,8 +32,9 @@ export function StoreBadge({ status }: { status: string }) {
           ? 'warning'
           : 'neutral';
   return (
-    <span className="ap-badge ps-badge" data-tone={tone}>
+    <StatusBadge className="ap-badge ps-badge" tone={tone} data-tone={tone}>
       {status}
-    </span>
+    </StatusBadge>
   );
 }
+import { StatusBadge } from '@/components/ui/StatusBadge';

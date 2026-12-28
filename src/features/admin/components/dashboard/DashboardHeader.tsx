@@ -14,7 +14,6 @@ export function DashboardHeader({
   today,
   view,
   onViewChange,
-  sample = false,
   greeting = 'Good morning, Olaf. Here’s your platform today.',
   title = 'Master dashboard',
 }: {
@@ -27,7 +26,6 @@ export function DashboardHeader({
   today?: string;
   view?: 'v1' | 'bento';
   onViewChange?: (view: 'v1' | 'bento') => void;
-  sample?: boolean;
   greeting?: string;
   title?: string;
 }) {
@@ -49,14 +47,6 @@ export function DashboardHeader({
         <div>
           <div className="dashboard-heading-row">
             <h1>{title}</h1>
-            {sample && (
-              <span
-                className="dashboard-sample-label"
-                title="Fixed Figma figures. Date selection will affect data after API integration."
-              >
-                Sample data
-              </span>
-            )}
           </div>
           <p>{greeting}</p>
         </div>

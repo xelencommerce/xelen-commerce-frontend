@@ -38,7 +38,7 @@ export function ForgotPasswordPage() {
     <GuestOnly>
       <AuthSection
         title="Reset your password"
-        subtitle="Enter your email address to request a reset link."
+        subtitle="Enter your email address and we will send you a reset link."
         backTo={routes.login}
         feedback={
           request.error && (

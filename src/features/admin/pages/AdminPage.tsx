@@ -73,14 +73,7 @@ export function AdminPage() {
             onRangeChange={changeRange}
             onMenu={onMenu}
             onNotifications={() => unavailable('Notifications')}
-            greeting={`Platform overview · ${user!.email}`}
-            view={view}
-            sample
-            onViewChange={(nextView) => {
-              const next = new URLSearchParams(params);
-              next.set('view', nextView);
-              setParams(next);
-            }}
+            greeting="Good morning. Here’s your platform today."
           />
           <MasterDashboardContent
             snapshot={referenceSnapshot(view)}

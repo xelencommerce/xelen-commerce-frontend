@@ -1,6 +1,6 @@
 import {
-  ArrowDownRight,
-  ArrowUpRight,
+  TrendingDown,
+  TrendingUp,
   Store,
   Truck,
   CircleAlert,
@@ -49,9 +49,9 @@ export function KpiCards({
               {metric.trend && (
                 <span className="dashboard-trend" data-tone={metric.tone}>
                   {metric.trend === 'up' ? (
-                    <ArrowUpRight size={20} strokeWidth={1.5} />
+                    <TrendingUp size={20} strokeWidth={1.5} />
                   ) : (
-                    <ArrowDownRight size={20} strokeWidth={1.5} />
+                    <TrendingDown size={20} strokeWidth={1.5} />
                   )}
                 </span>
               )}

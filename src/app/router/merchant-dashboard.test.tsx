@@ -38,7 +38,7 @@ it('renders the retail reference with authenticated identity and no analytics re
       selector: '.md-profile-text strong',
     }),
   ).toBeVisible();
-  expect(screen.getByText('Sample data')).toBeVisible();
+  expect(screen.queryByText('Sample data')).not.toBeInTheDocument();
   expect(
     fixture.requests.every((request) => request.path.startsWith('/auth/')),
   ).toBe(true);

@@ -34,7 +34,6 @@ export function PaymentWorkspaceDetailHeader({
             <Menu size={22} />
           </button>
           <h1>{title}</h1>
-          <span className="dashboard-sample-label">Sample data</span>
         </div>
         <div className="ap-detail-actions">{children}</div>
       </div>

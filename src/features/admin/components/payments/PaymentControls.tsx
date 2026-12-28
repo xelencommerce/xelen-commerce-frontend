@@ -7,6 +7,7 @@ import {
   ChevronsUpDown,
 } from 'lucide-react';
 import { AnchoredPopover } from '@/components/common/AnchoredPopover';
+import { StatusBadge, type StatusTone } from '@/components/ui/StatusBadge';
 import type { PaymentStatus } from '../../types/payments';
 
 export function PaymentBadge({
@@ -31,10 +32,34 @@ export function PaymentBadge({
     | 'No retry'
     | 'Retried';
 }) {
+  const tone: StatusTone = [
+    'Completed',
+    'Fulfilled',
+    'Deposited',
+    'Active',
+    'Won',
+  ].includes(status)
+    ? 'positive'
+    : [
+          'Failed',
+          'Disputed',
+          'Critical',
+          'Flagged',
+          'Declined',
+          'Lost',
+        ].includes(status)
+      ? 'negative'
+      : ['Pending', 'High', 'Open', 'Under review', 'Retry scheduled'].includes(
+            status,
+          )
+        ? 'warning'
+        : ['Processing', 'Medium', 'Retried'].includes(status)
+          ? 'info'
+          : 'neutral';
   return (
-    <span className="ap-badge" data-status={status}>
+    <StatusBadge className="ap-badge" tone={tone} data-status={status}>
       {status}
-    </span>
+    </StatusBadge>
   );
 }
 

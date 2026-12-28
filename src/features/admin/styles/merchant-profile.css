@@ -54,7 +54,8 @@
   border-bottom: 2px solid transparent;
   background: transparent;
   font: inherit;
-  color: #6b6b6b;
+  font-weight: 500;
+  color: #6e6e6e;
 }
 .amp-tabs button[aria-current] {
   border-bottom-color: #111;
@@ -132,6 +133,7 @@
   font: inherit;
   cursor: pointer;
   white-space: nowrap;
+  font-weight: 500;
 }
 .amp-text-button:hover {
   text-decoration: underline;
@@ -342,13 +344,15 @@
 }
 .amp-users .amp-table {
   font-size: 14px;
+  table-layout: fixed;
+  min-width: 660px;
 }
 .amp-users .amp-table td,
 .amp-users .amp-table th {
   padding-inline: 8px;
 }
 .amp-users .amp-badge {
-  font-size: 11px;
+  font-size: 12px;
   padding-inline: 6px;
 }
 .amp-plan-row > .amp-card {
@@ -658,6 +662,24 @@
 }
 .amp-action-modal {
   width: 500px;
+}
+.amp-plan-modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.amp-plan-modal:focus {
+  outline: none;
+}
+.amp-plan-modal form {
+  min-height: 0;
+  overflow-y: auto;
+}
+.amp-plan-modal footer {
+  position: sticky;
+  bottom: 0;
+  padding-top: 16px;
+  background: #fff;
 }
 .amp-verification-modal {
   width: 480px;
@@ -1622,4 +1644,9 @@
   .amp-risk-gauge {
     width: 110px;
   }
+}
+
+.amp-users .amp-table th:last-child,
+.amp-users .amp-table td:last-child {
+  text-align: right;
 }

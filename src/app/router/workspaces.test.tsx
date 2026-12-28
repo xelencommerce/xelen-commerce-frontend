@@ -25,6 +25,35 @@ function setup(
   });
   return { ...fixture, ...mounted };
 }
+it('retries pending sign-out in the background while keeping the login form clear', async () => {
+  let attempts = 0;
+  const fixture = installAuthFixture({
+    authenticated: true,
+    reject: (path) => {
+      if (path === '/auth/logout' && ++attempts === 1)
+        return { status: 503, code: 'SERVICE_UNAVAILABLE' };
+      return undefined;
+    },
+  });
+  localStorage.setItem('xelen.auth.logout-pending', 'true');
+  const mounted = mountAuthRoute('/login');
+  cleanups.push(fixture.restore, () => {
+    mounted.unmount();
+    mounted.router.dispose();
+  });
+  expect(
+    await screen.findByRole('heading', { name: 'Welcome back' }),
+  ).toBeVisible();
+  expect(
+    screen.queryByText(/Sign-out confirmation is pending/),
+  ).not.toBeInTheDocument();
+  await waitFor(() => expect(attempts).toBe(2), { timeout: 5000 });
+  await waitFor(() =>
+    expect(localStorage.getItem('xelen.auth.logout-pending')).toBeNull(),
+  );
+  expect(mounted.router.state.location.pathname).toBe('/login');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
 it('renders login immediately and holds an early valid submission until anonymous restoration completes', async () => {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
@@ -103,17 +132,22 @@ it('renders fixed Figma values, switches V1/Bento and keeps date selection indep
   expect(
     screen.getByText('4,821', { selector: '.dashboard-kpi-value strong' }),
   ).toBeVisible();
-  expect(screen.getByText('Sample data')).toBeVisible();
+  expect(screen.queryByText('Sample data')).not.toBeInTheDocument();
   expect(screen.queryByLabelText('Dashboard data')).not.toBeInTheDocument();
   expect(screen.queryByRole('note')).not.toBeInTheDocument();
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
   await user.click(screen.getByRole('button', { name: 'Weekly' }));
   expect(screen.getByText('$1.24M', { exact: true })).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'V2 — Bento layout' }));
-  expect(
-    screen.getByRole('button', { name: 'V2 — Bento layout' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await act(() =>
+    fixture.router.navigate(
+      '/admin?view=bento&sidebar=collapsed&period=weekly',
+    ),
+  );
+  expect(document.querySelector('.admin-dashboard')).toHaveAttribute(
+    'data-view',
+    'bento',
+  );
   expect(document.querySelector('.admin-dashboard')).toHaveAttribute(
     'data-sidebar-collapsed',
     'true',
@@ -125,11 +159,12 @@ it('renders fixed Figma values, switches V1/Bento and keeps date selection indep
   expect(screen.getByText('Sample risk alert 9')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Next merchant page' }));
   await screen.findByText('Demo merchant 011');
-  await user.click(screen.getByRole('button', { name: 'V1 — List layout' }));
+  await act(() => fixture.router.navigate('/admin?view=v1&sidebar=collapsed'));
   await act(() => fixture.router.navigate(-1));
-  expect(
-    screen.getByRole('button', { name: 'V2 — Bento layout' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  expect(document.querySelector('.admin-dashboard')).toHaveAttribute(
+    'data-view',
+    'bento',
+  );
   expect(
     fixture.requests.some((item) => item.path.startsWith('/super-admin/')),
   ).toBe(false);
@@ -141,9 +176,10 @@ it('opens the Bento URL directly with fixed figures even for an empty historical
     { authenticated: true, user: { ...fixtureUser, roles: ['SUPER_ADMIN'] } },
   );
   expect(await screen.findByText('$1.24M', { exact: true })).toBeVisible();
-  expect(
-    screen.getByRole('button', { name: 'V2 — Bento layout' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  expect(document.querySelector('.admin-dashboard')).toHaveAttribute(
+    'data-view',
+    'bento',
+  );
   expect(screen.getByRole('button', { name: 'Custom' })).toHaveAttribute(
     'aria-pressed',
     'true',

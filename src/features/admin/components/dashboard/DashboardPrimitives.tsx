@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Card } from '@/components/ui/Card';
+import { StatusBadge as SharedStatusBadge } from '@/components/ui/StatusBadge';
 import type { StatusTone } from '../../types/dashboard';
 
 export function DashboardCard({
@@ -19,9 +20,9 @@ export function StatusBadge({
   tone: StatusTone;
 }) {
   return (
-    <span className="dashboard-badge" data-tone={tone}>
+    <SharedStatusBadge className="dashboard-badge" tone={tone} data-tone={tone}>
       {children}
-    </span>
+    </SharedStatusBadge>
   );
 }
 export function DashboardSkeleton() {

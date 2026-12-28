@@ -101,6 +101,7 @@ export function ProfileActionDialog({
       {...(description ? { description } : {})}
       onClose={onClose}
       className={`amp-modal amp-action-modal amp-${dialog.type}-modal`}
+      initialFocus={dialog.type === 'plan' ? 'dialog' : 'first-control'}
     >
       <form
         noValidate
@@ -305,9 +306,6 @@ export function ProfileActionDialog({
             />
           </div>
         )}
-        <p className="amp-preview-note">
-          Sample only. No live changes or notifications.
-        </p>
         <footer>
           <MerchantListButton onClick={onClose}>Cancel</MerchantListButton>
           <MerchantListButton

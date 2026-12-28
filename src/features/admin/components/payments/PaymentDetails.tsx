@@ -59,15 +59,11 @@ export function PaymentDetails({
                     ['Settlement date', paymentDate(record.timestamp)],
                     [
                       'Processing time',
-                      fullReference
-                        ? '17h (2 business days)'
-                        : 'Unavailable in this reference',
+                      fullReference ? '17h (2 business days)' : '—',
                     ],
                     [
                       'Batch reference',
-                      fullReference
-                        ? 'BATCH-APX-88453-2027'
-                        : 'Unavailable in this reference',
+                      fullReference ? 'BATCH-APX-88453-2027' : '—',
                     ],
                   ]
                 : [
@@ -78,10 +74,7 @@ export function PaymentDetails({
                         ? 'Credit card (Visa •••• 4242)'
                         : record.method,
                     ],
-                    [
-                      'Processing fee rate',
-                      fullReference ? '2.9%' : 'Unavailable in this reference',
-                    ],
+                    ['Processing fee rate', fullReference ? '2.9%' : '—'],
                     [
                       'Timestamp',
                       fullReference
@@ -90,9 +83,7 @@ export function PaymentDetails({
                     ],
                     [
                       'Reference ID',
-                      fullReference
-                        ? 'REF-APX-89460-2027'
-                        : 'Unavailable in this reference',
+                      fullReference ? 'REF-APX-89460-2027' : '—',
                     ],
                   ]
             }
@@ -177,13 +168,6 @@ export function PaymentDetails({
               </DetailCard>
             )}
           </>
-        )}
-        {!fullReference && (
-          <p className="ap-missing-reference">
-            Only the table values are supplied for this sample. Additional
-            account, order, bank, fee and timeline details have not been
-            invented.
-          </p>
         )}
       </div>
       <div className="ap-details-aside">

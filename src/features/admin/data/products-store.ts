@@ -289,7 +289,7 @@ export const productDetailKpis: PaymentKpi[] = [
   },
   {
     title: 'Revenue Generated',
-    value: '$12,143',
+    value: '$112,143',
     tag: '+8.4%',
     direction: 'up',
     tone: 'positive',

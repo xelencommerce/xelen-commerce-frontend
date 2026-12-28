@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { StatusBadge, type StatusTone } from '@/components/ui/StatusBadge';
 import { CircleAlert, CircleCheck, Mail } from 'lucide-react';
 import { DashboardCard } from '../../dashboard/DashboardPrimitives';
 import { verificationChecks } from '../../../data/merchant-profile';
@@ -36,10 +37,17 @@ export function ProfileBadge({
   children: ReactNode;
   tone?: 'green' | 'amber' | 'red' | 'blue' | 'gray';
 }) {
+  const tones: Record<typeof tone, StatusTone> = {
+    green: 'positive',
+    amber: 'warning',
+    red: 'negative',
+    blue: 'info',
+    gray: 'neutral',
+  };
   return (
-    <span className="amp-badge" data-tone={tone}>
+    <StatusBadge className="amp-badge" tone={tones[tone]} data-tone={tone}>
       {children}
-    </span>
+    </StatusBadge>
   );
 }
 export function VerificationChecks() {

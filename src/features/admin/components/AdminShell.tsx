@@ -37,7 +37,7 @@ export function AdminShell({
     setMobileOpen(false);
     setDialog({
       title,
-      text: 'This section is not connected yet. You are viewing fixed sample data; no business action has been performed.',
+      text: 'This action is currently unavailable.',
     });
   }, []);
   const collapsed = params.get('sidebar') === 'collapsed';

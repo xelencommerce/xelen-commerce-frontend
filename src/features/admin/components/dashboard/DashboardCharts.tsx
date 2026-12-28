@@ -56,6 +56,7 @@ export function GmvLineChart({
     >
       <svg
         viewBox={reference ? '0 0 720 360' : '0 0 720 238'}
+        preserveAspectRatio={reference ? 'none' : undefined}
         role="group"
         aria-label="Platform GMV chart. Use arrow keys to inspect values."
       >
@@ -75,20 +76,11 @@ export function GmvLineChart({
               stroke="#e4e4e4"
               strokeDasharray="3 5"
             />
-            <text
-              x={reference ? 16 : 48}
-              y={(reference ? 44 : 34) + (step * (reference ? 270 : 170)) / 3}
-              textAnchor="end"
-            >
-              {reference
-                ? new Intl.NumberFormat('en-US', {
-                    notation: 'compact',
-                    maximumFractionDigits: 1,
-                  })
-                    .format(max * (1 - step / 3))
-                    .toLowerCase()
-                : compactMoney(max * (1 - step / 3))}
-            </text>
+            {!reference && (
+              <text x={48} y={34 + (step * 170) / 3} textAnchor="end">
+                {compactMoney(max * (1 - step / 3))}
+              </text>
+            )}
           </g>
         ))}
         {points.length > 0 && (
@@ -143,49 +135,57 @@ export function GmvLineChart({
                 }}
               />
             ))}
-            {reference
-              ? [
-                  'Mon 18',
-                  'Tue 19',
-                  'Wed 20',
-                  'Thu 21',
-                  'Fri 22',
-                  'Sat 23',
-                  'Sun 24',
-                ].map((label, index) => (
+            {!reference &&
+              points
+                .filter(
+                  (_, index) =>
+                    index === 0 ||
+                    index === points.length - 1 ||
+                    index === Math.floor(points.length / 2),
+                )
+                .map((point) => (
                   <text
-                    key={label}
-                    x={28 + (index * 692) / 6}
-                    y="350"
-                    textAnchor={
-                      index === 0 ? 'start' : index === 6 ? 'end' : 'middle'
-                    }
+                    key={point.label}
+                    x={coordinate(points.indexOf(point)).x}
+                    y="228"
+                    textAnchor="middle"
                     aria-hidden="true"
                   >
-                    {label}
+                    {point.label}
                   </text>
-                ))
-              : points
-                  .filter(
-                    (_, index) =>
-                      index === 0 ||
-                      index === points.length - 1 ||
-                      index === Math.floor(points.length / 2),
-                  )
-                  .map((point) => (
-                    <text
-                      key={point.label}
-                      x={coordinate(points.indexOf(point)).x}
-                      y="228"
-                      textAnchor="middle"
-                      aria-hidden="true"
-                    >
-                      {point.label}
-                    </text>
-                  ))}
+                ))}
           </>
         )}
       </svg>
+      {reference && (
+        <>
+          <div className="dashboard-chart-y-labels" aria-hidden="true">
+            {['4.5k', '3k', '1.5k', '0'].map((label, index) => (
+              <span
+                key={label}
+                style={{ top: `${((40 + index * 90) / 360) * 100}%` }}
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+          {points.length > 0 && (
+            <div className="dashboard-chart-x-labels" aria-hidden="true">
+              {[
+                'Mon 18',
+                'Tue 19',
+                'Wed 20',
+                'Thu 21',
+                'Fri 22',
+                'Sat 23',
+                'Sun 24',
+              ].map((label) => (
+                <span key={label}>{label}</span>
+              ))}
+            </div>
+          )}
+        </>
+      )}
       <p className="dashboard-chart-reading">
         {selected
           ? `${selected.label} · ${money(selected.value)}`
@@ -202,7 +202,8 @@ export function PaymentDonut({
 }) {
   const [selected, setSelected] = useState(0);
   const segment = segments[selected];
-  const radius = segments.some((item) => item.count !== undefined) ? 70 : 66;
+  const counted = segments.some((item) => item.count !== undefined);
+  const radius = counted ? 70 : 66;
   const circumference = 2 * Math.PI * radius;
   return (
     <div className="dashboard-payment-donut">
@@ -217,7 +218,7 @@ export function PaymentDonut({
             cy="90"
             r={radius}
             fill="none"
-            stroke="#f1f1f1"
+            stroke={counted ? '#fff' : '#f1f1f1'}
             strokeWidth="20"
           />
           {segments.map((item, index) => {
@@ -243,11 +244,23 @@ export function PaymentDonut({
                 strokeWidth={20}
                 strokeLinecap="round"
                 strokeDasharray={`${Math.max(0, (item.value / 100) * circumference - (item.count === undefined ? 3 : 28))} ${circumference}`}
-                strokeDashoffset={(-before / 100) * circumference}
+                strokeDashoffset={
+                  (-before / 100) * circumference - (counted ? 14 : 0)
+                }
                 transform="rotate(-90 90 90)"
               />
             );
           })}
+          {counted && (
+            <circle
+              cx="90"
+              cy="90"
+              r="49"
+              fill="#f8f8f8"
+              stroke="#e4e4e4"
+              strokeDasharray="3 3"
+            />
+          )}
         </svg>
         <div>
           <strong>{segment?.value}%</strong>

@@ -75,7 +75,6 @@ export function CustomerHeader({
           <Menu size={22} />
         </button>
         <h1>{title}</h1>
-        <span className="md-sample-label">Sample data</span>
       </div>
       <button
         type="button"

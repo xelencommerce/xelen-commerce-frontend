@@ -256,6 +256,11 @@ export function ProfilePeople({
           aria-label="Owners and authorised users"
         >
           <table className="amp-table">
+            <colgroup>
+              {[28.33, 32.12, 13.64, 18.33, 7.58].map((width) => (
+                <col key={width} style={{ width: `${width}%` }} />
+              ))}
+            </colgroup>
             <thead>
               <tr>
                 {['Name', 'Email', 'Role', 'Last login', 'Action'].map(
