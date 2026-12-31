@@ -1,5 +1,6 @@
+import { referenceMerchants } from '../data/merchant-list';
 import { useEffect } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '@/features/auth';
 import { AdminShell } from '../components/AdminShell';
 import { DashboardHeader } from '../components/dashboard/DashboardHeader';
@@ -14,6 +15,7 @@ import type { DatePreset, DateRange } from '../types/dashboard';
 import '../styles/dashboard.css';
 
 export function AdminPage() {
+  const navigate = useNavigate();
   const { user, snapshot } = useAuth();
   const [params, setParams] = useSearchParams();
   const view = params.get('view') === 'bento' ? 'bento' : 'v1';
@@ -58,12 +60,7 @@ export function AdminPage() {
   }
   return (
     <AdminShell view={view}>
-      {({
-        mobileOpen,
-        onMenu,
-        onUnavailable: unavailable,
-        onDetails: showDetails,
-      }) => (
+      {({ mobileOpen, onMenu, onUnavailable: unavailable }) => (
         <>
           <DashboardHeader
             today={today}
@@ -73,13 +70,34 @@ export function AdminPage() {
             onRangeChange={changeRange}
             onMenu={onMenu}
             onNotifications={() => unavailable('Notifications')}
-            greeting="Good morning. Here’s your platform today."
+            greeting={
+              user?.fullName
+                ? 'Good morning, ' +
+                  user.fullName.split(' ')[0] +
+                  '. Here’s your platform today.'
+                : 'Good morning. Here’s your platform today.'
+            }
           />
           <MasterDashboardContent
             snapshot={referenceSnapshot(view)}
             bento={view === 'bento'}
-            onAction={unavailable}
-            onView={showDetails}
+            onAction={(title) =>
+              void navigate(
+                title === 'Review KYC'
+                  ? '/admin/merchants?status=Pending'
+                  : title === 'View flagged transactions'
+                    ? '/admin/payments?tab=risk'
+                    : '/admin/support',
+              )
+            }
+            onView={(title) =>
+              void navigate(
+                '/admin/alerts' +
+                  (title === 'Risk alerts'
+                    ? ''
+                    : '?alert=' + encodeURIComponent(title)),
+              )
+            }
           />
           <MerchantActivityTable
             allMerchantsTo="/admin/merchants"
@@ -92,12 +110,18 @@ export function AdminPage() {
               'reference-activity',
             ]}
             onUnavailable={unavailable}
-            onView={(merchant) =>
-              showDetails(
-                merchant.name,
-                `${merchant.plan} plan · ${merchant.status}. This is a fixed Figma sample, not a real merchant account action.`,
-              )
-            }
+            onView={(merchant) => {
+              const item = referenceMerchants.find(
+                (row) =>
+                  row.name === merchant.name ||
+                  (merchant.id === 'merchant-nova' &&
+                    row.name === 'Nova Software'),
+              );
+              void navigate(
+                '/admin/merchants/' +
+                  encodeURIComponent(item?.id ?? merchant.id),
+              );
+            }}
           />
         </>
       )}

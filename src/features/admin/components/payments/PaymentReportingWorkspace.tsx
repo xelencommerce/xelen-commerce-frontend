@@ -92,9 +92,7 @@ export function PaymentReportingWorkspace() {
         ? { date: value.date }
         : { reportStart: value.date, reportEnd: value.end },
     );
-    setNotice(
-      'Sample report export prepared locally. No email was sent or stored; figures remain the fixed Figma reference.',
-    );
+    setNotice('Report preview prepared locally. No email was sent.');
   }
   return (
     <AdminShell
@@ -187,10 +185,7 @@ export function PaymentReportingWorkspace() {
                 <ExtendedReportContent
                   kind={kind}
                   onFlag={(title) =>
-                    onUnavailable(
-                      title +
-                        ' — linked flag detail not supplied for this reference',
-                    )
+                    onUnavailable(title + ' — flag details unavailable')
                   }
                 />
               )}
@@ -259,8 +254,8 @@ export function PaymentReportingWorkspace() {
                 sample · {printRecord.range.start} – {printRecord.range.end}
               </h1>
               <p>
-                Fixed Figma reference from 15 July 2027. Not a financial
-                statement. No email was sent.
+                Sample report from 15 July 2027. For preview only. No email was
+                sent.
               </p>
               <PaymentKpis
                 directionStyle={

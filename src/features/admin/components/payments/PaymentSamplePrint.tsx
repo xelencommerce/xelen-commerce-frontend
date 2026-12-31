@@ -35,7 +35,7 @@ export function PaymentSamplePrint({
         {label} sample — {record.id}
       </h1>
       <p>
-        Figma reference only. Not a receipt, bank statement or financial record.
+        Sample for preview only. This is not a receipt or a financial record.
       </p>
       <dl>
         {rows.map(([title, value]) => (

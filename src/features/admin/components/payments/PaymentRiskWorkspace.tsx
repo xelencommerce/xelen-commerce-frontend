@@ -99,9 +99,7 @@ export function PaymentRiskWorkspace() {
             ) : (
               <section className="dashboard-card ap-empty">
                 <h2>Flag not found</h2>
-                <p>
-                  This identifier is not part of the supplied sample records.
-                </p>
+                <p>We couldn’t find this merchant.</p>
                 <Button
                   className="ap-button"
                   onClick={() => state.change({ flag: null })}
@@ -218,7 +216,7 @@ export function PaymentRiskWorkspace() {
           {state.printRecord && (
             <section className="ap-print-only">
               <h1>Sample risk flag {state.printRecord.id}</h1>
-              <p>Figma sample only. No compliance or financial record.</p>
+              <p>Preview only. This is not a compliance or financial record.</p>
               <dl>
                 {Object.entries(state.printRecord).map(([key, value]) => (
                   <div key={key}>

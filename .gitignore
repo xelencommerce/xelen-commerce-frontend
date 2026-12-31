@@ -9,11 +9,17 @@ coverage/
 *.tsbuildinfo
 .DS_Store
 
-# Keep project documentation on this machine.
-README.md
-.design-cache/
+# Keep Markdown documentation and review notes local.
+*.md
+*.markdown
 
-# Local browser verification artifacts
+# Local design files, reports and browser verification artifacts
+.local/
+.design-cache/
+/reports/
+/screenshots/
+/*-report.html
+/*-screens.html
+/frontend-review*.html
 playwright-report/
 test-results/
-.local/

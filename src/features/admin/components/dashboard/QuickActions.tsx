@@ -1,4 +1,5 @@
-import { ArrowRight, Flag, ShieldCheck, Ticket } from 'lucide-react';
+import kyc from '@/assets/icons/workspace/kyc.svg';
+import { ArrowRight, Flag, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { DashboardCard } from './DashboardPrimitives';
 
@@ -6,7 +7,7 @@ const actions = [
   {
     label: 'Review KYC',
     count: 12,
-    icon: ShieldCheck,
+    icon: () => <img width={24} height={24} src={kyc} alt="" />,
     note: 'Merchant verification requests',
   },
   {

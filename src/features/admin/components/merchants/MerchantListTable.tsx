@@ -1,3 +1,4 @@
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useCallback, useRef, useState } from 'react';
 import { ArrowDownUp, Download, Eye, Flag, MoreVertical } from 'lucide-react';
 import { AnchoredPopover } from '@/components/common/AnchoredPopover';
@@ -190,9 +191,21 @@ export function MerchantListTable({
               </td>
               <td>{merchant.businessType}</td>
               <td>
-                <span className="aml-badge" data-status={merchant.status}>
+                <StatusBadge
+                  className="aml-badge"
+                  data-status={merchant.status}
+                  tone={
+                    merchant.status === 'Verified'
+                      ? 'positive'
+                      : merchant.status === 'Under Review'
+                        ? 'info'
+                        : merchant.status === 'Pending'
+                          ? 'warning'
+                          : 'negative'
+                  }
+                >
                   {merchant.status}
-                </span>
+                </StatusBadge>
               </td>
               <td>{merchant.plan}</td>
               <td className="aml-risk">

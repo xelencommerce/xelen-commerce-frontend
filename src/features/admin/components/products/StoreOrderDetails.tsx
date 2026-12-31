@@ -78,7 +78,7 @@ export function StoreOrderDetails({ row }: { row: StoreRow }) {
               className="ps-line-items"
             />
           ) : (
-            <p>No line-item reference supplied for this order.</p>
+            <p>No item details are available for this order.</p>
           )}
         </StoreCard>
         <StoreCard title="Fulfillment Timeline">
@@ -92,7 +92,7 @@ export function StoreOrderDetails({ row }: { row: StoreRow }) {
               ))}
             </ol>
           ) : (
-            <p>No detailed timeline supplied for this order.</p>
+            <p>No order events are available.</p>
           )}
         </StoreCard>
       </div>
@@ -117,7 +117,7 @@ export function StoreOrderDetails({ row }: { row: StoreRow }) {
             {known && <img src={sarah} alt="" />}
             <div>
               <strong>{row.customer}</strong>
-              <p>{known ? 'sarah.johnson@email.com' : 'Email not supplied'}</p>
+              <p>{known ? 'sarah.johnson@email.com' : 'Email unavailable'}</p>
             </div>
           </div>
           <Link
@@ -155,7 +155,7 @@ export function StoreOrderDetails({ row }: { row: StoreRow }) {
         <StoreCard title="Returns & Refunds">
           <StoreFacts
             rows={[
-              ['Return status', known ? 'No returns filed' : 'Not supplied'],
+              ['Return status', known ? 'No returns filed' : 'Not available'],
               ['Refund amount', '—'],
             ]}
           />

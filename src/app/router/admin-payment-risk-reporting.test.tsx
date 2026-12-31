@@ -165,9 +165,7 @@ it('does not borrow Apex data for unrelated or unknown risk identifiers', async 
   await screen.findByRole('heading', { name: 'Flag FLG-9022' });
   expect(screen.queryByText('72 / 100')).not.toBeInTheDocument();
   expect(
-    screen.getByText(
-      'No linked transaction references were supplied for this sample.',
-    ),
+    screen.getByText('No linked transactions are available.'),
   ).toBeVisible();
   await act(() =>
     fixture.router.navigate('/admin/payments?tab=risk&flag=unknown'),

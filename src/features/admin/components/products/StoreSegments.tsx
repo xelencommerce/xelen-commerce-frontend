@@ -126,8 +126,7 @@ export function StoreSegments({
               </button>
               {s.rule === 'Purchased category' && (
                 <small>
-                  Purchase-category data is not supplied; the matching count is
-                  unavailable.
+                  The number of customers in this category is unavailable.
                 </small>
               )}
             </div>

@@ -1,3 +1,4 @@
+import { ChangePlan } from '../components/subscriptions/ChangePlan';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { ArrowLeft, Bell, Menu, X } from 'lucide-react';
@@ -18,6 +19,7 @@ import {
   type ProfileChange,
 } from '../components/merchants/profile/ProfileDialogs';
 import { merchantProfileReference } from '../data/merchant-profile';
+import { fixedMerchantActivity } from '../data/master-dashboard';
 import { referenceMerchants } from '../data/merchant-list';
 import type {
   ProfileDialog,
@@ -33,7 +35,11 @@ function MerchantProfileWorkspace({ merchantId }: { merchantId: string }) {
   const [tier, setTier] = useState<VerificationTier>(
     merchantProfileReference.tier,
   );
-  const [plan, setPlan] = useState('Enterprise');
+  const [assignedPlan, setPlan] = useState<string | null>(null);
+  // General and Subscription show distinct sample snapshots in the supplied designs.
+  const plan =
+    assignedPlan ??
+    (params.get('tab') === 'subscription' ? 'Pro' : 'Enterprise');
   const [documents, setDocuments] = useState(
     merchantProfileReference.documents,
   );
@@ -41,7 +47,15 @@ function MerchantProfileWorkspace({ merchantId }: { merchantId: string }) {
   const [riskFlag, setRiskFlag] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const close = useCallback(() => setDialog(null), []);
-  const merchant = referenceMerchants.find((item) => item.id === merchantId);
+  const regional = params.get('preview') === 'regional';
+  const merchant =
+    regional && merchantId !== merchantProfileReference.id
+      ? undefined
+      : referenceMerchants.find((item) => item.id === merchantId);
+  const activity =
+    !merchant && !regional
+      ? fixedMerchantActivity.find((item) => item.id === merchantId)
+      : undefined;
   const profile =
     merchantId === merchantProfileReference.id
       ? merchantProfileReference
@@ -62,6 +76,9 @@ function MerchantProfileWorkspace({ merchantId }: { merchantId: string }) {
     state.merchantListSearch.startsWith('?')
       ? state.merchantListSearch
       : '';
+  const listTo = regional
+    ? '/admin/admin-management?tab=restricted'
+    : '/admin/merchants' + listSearch;
   useEffect(() => {
     const previous = document.title;
     document.title = `${merchant?.name ?? 'Merchant Profile'} | Xelen Commerce`;
@@ -106,7 +123,7 @@ function MerchantProfileWorkspace({ merchantId }: { merchantId: string }) {
         return (
           <>
             <header className="amp-header">
-              <Link className="amp-back" to={`/admin/merchants${listSearch}`}>
+              <Link className="amp-back" to={listTo}>
                 <ArrowLeft size={24} aria-hidden />
                 Back to merchants
               </Link>
@@ -127,12 +144,7 @@ function MerchantProfileWorkspace({ merchantId }: { merchantId: string }) {
                   type="button"
                   className="amp-notifications"
                   aria-label="Notifications"
-                  onClick={() =>
-                    onDetails(
-                      'Notifications',
-                      'No live notifications are connected to this sample profile.',
-                    )
-                  }
+                  onClick={() => onUnavailable('Notifications')}
                 >
                   <Bell size={24} />
                 </button>
@@ -169,12 +181,32 @@ function MerchantProfileWorkspace({ merchantId }: { merchantId: string }) {
             )}
             {!profile ? (
               <section className="dashboard-card amp-unavailable">
-                <h2>{merchant ? merchant.name : 'Merchant not found'}</h2>
+                <h2>
+                  {merchant?.name ??
+                    activity?.name ??
+                    (regional
+                      ? 'Merchant not available'
+                      : 'Merchant not found')}
+                </h2>
                 <p>
-                  {merchant
-                    ? 'The approved detailed profile reference is for Apex Retail Solutions. Detailed sample data for this merchant has not been provided.'
-                    : 'This sample merchant does not exist.'}
+                  {activity
+                    ? 'Recent merchant activity'
+                    : regional
+                      ? 'This merchant doesn’t exist or you don’t have access to it.'
+                      : merchant
+                        ? 'Merchant information'
+                        : 'This merchant could not be found.'}
                 </p>
+                {activity && (
+                  <dl>
+                    <dt>Status change</dt>
+                    <dd>{activity.status}</dd>
+                    <dt>Plan</dt>
+                    <dd>{activity.plan}</dd>
+                    <dt>Date</dt>
+                    <dd>{activity.date}</dd>
+                  </dl>
+                )}
                 {merchant && (
                   <dl>
                     <dt>Business type</dt>
@@ -185,9 +217,7 @@ function MerchantProfileWorkspace({ merchantId }: { merchantId: string }) {
                     <dd>{merchant.plan}</dd>
                   </dl>
                 )}
-                <Link to={`/admin/merchants${listSearch}`}>
-                  Back to merchant list
-                </Link>
+                <Link to={listTo}>Back to merchant list</Link>
               </section>
             ) : (
               <>
@@ -219,7 +249,7 @@ function MerchantProfileWorkspace({ merchantId }: { merchantId: string }) {
                     onOpen={(ticket) =>
                       onDetails(
                         ticket.id,
-                        `${ticket.subject} · ${ticket.status}. This is a fixed sample ticket. Full support-ticket management is not connected.`,
+                        `${ticket.subject} · ${ticket.status} · Assigned to ${ticket.agent} · Opened ${ticket.opened}`,
                       )
                     }
                   />
@@ -235,13 +265,29 @@ function MerchantProfileWorkspace({ merchantId }: { merchantId: string }) {
                   />
                 </div>
                 {tab === 'subscription' && (
-                  <ProfileSubscription
-                    plan={plan}
-                    disconnected={disconnected}
-                    onDialog={setDialog}
-                    onUnavailable={unavailable}
-                    standalone
-                  />
+                  <>
+                    <ChangePlan
+                      current={plan}
+                      onChange={(value) => {
+                        setPlan(value);
+                        setNotice(
+                          'Subscription changed to ' +
+                            value +
+                            ' in this preview.',
+                        );
+                      }}
+                    />
+                    <details className="amp-extra">
+                      <summary>Plan history and connected channels</summary>
+                      <ProfileSubscription
+                        plan={plan}
+                        disconnected={disconnected}
+                        onDialog={setDialog}
+                        onUnavailable={unavailable}
+                        standalone
+                      />
+                    </details>
+                  </>
                 )}
                 {dialog?.type === 'review' ||
                 dialog?.type === 'plan-history' ? (

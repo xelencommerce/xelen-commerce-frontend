@@ -125,6 +125,11 @@ export function PaymentDetails({
                 </button>
               </DetailCard>
             </div>
+            {!fullReference && !settlement && (
+              <DetailCard title="Risk flags attached">
+                <p>No risk details are available for this transaction.</p>
+              </DetailCard>
+            )}
             {fullReference && (
               <DetailCard title="Risk flags attached" className="ap-risk-flags">
                 <button
@@ -171,6 +176,27 @@ export function PaymentDetails({
         )}
       </div>
       <div className="ap-details-aside">
+        {!fullReference && (
+          <>
+            {!settlement && (
+              <DetailCard title="Associated order">
+                <p>No linked order is available.</p>
+              </DetailCard>
+            )}
+            <DetailCard
+              title={settlement ? 'Settlement timeline' : 'Status history'}
+            >
+              <ol className="ap-timeline">
+                <li>
+                  <p>{record.status}</p>
+                  <time dateTime={record.timestamp}>
+                    {paymentDate(record.timestamp, true)} UTC
+                  </time>
+                </li>
+              </ol>
+            </DetailCard>
+          </>
+        )}
         {fullReference &&
           (settlement ? (
             <>

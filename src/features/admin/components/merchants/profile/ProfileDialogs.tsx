@@ -184,18 +184,18 @@ export function ProfileActionDialog({
                   <small>
                     {channelReference?.since
                       ? `Connected since ${channelReference.since}`
-                      : 'Connection date not supplied'}
+                      : 'Connection date unavailable'}
                   </small>
                 </div>
               </div>
               <dl className="amp-stat-grid">
                 <div>
                   <dt>Messages sent</dt>
-                  <dd>{channelReference?.messagesSent ?? 'Not supplied'}</dd>
+                  <dd>{channelReference?.messagesSent ?? 'Not available'}</dd>
                 </div>
                 <div>
                   <dt>Last activity</dt>
-                  <dd>{channelReference?.lastActivity ?? 'Not supplied'}</dd>
+                  <dd>{channelReference?.lastActivity ?? 'Not available'}</dd>
                 </div>
               </dl>
             </div>
@@ -425,14 +425,14 @@ export function ProfileDocumentDialog({
                 Verification code: A8B9C0D1
               </p>
               <p className="amp-preview-note">
-                Figma sample · not an actual certificate
+                Preview only. This is not an actual certificate.
               </p>
             </article>
           ) : (
             <div className="amp-missing-document">
               <Shield size={32} />
               <h3>{document.name}</h3>
-              <p>The original file is not supplied in this design reference.</p>
+              <p>The original document is unavailable.</p>
             </div>
           )}
         </div>
@@ -442,7 +442,7 @@ export function ProfileDocumentDialog({
             <dt>Document type</dt>
             <dd>{document.name}</dd>
             <dt>Upload date</dt>
-            <dd>{document.uploadedAt || 'Not supplied'}</dd>
+            <dd>{document.uploadedAt || 'Not available'}</dd>
             <dt>File</dt>
             <dd>{document.file}</dd>
             <dt>Current status</dt>

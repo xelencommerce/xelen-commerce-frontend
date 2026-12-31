@@ -39,7 +39,7 @@ export function ProductGallery({
       ) : (
         <div className="ps-image-empty">
           <ImageIcon size={40} />
-          <p>No product image supplied for this sample.</p>
+          <p>No product image available.</p>
         </div>
       )}
     </section>

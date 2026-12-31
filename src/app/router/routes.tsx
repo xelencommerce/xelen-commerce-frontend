@@ -96,6 +96,15 @@ export const routeConfig: RouteObject[] = [
       {
         element: <ProtectedWorkspace area="admin" />,
         children: [
+          ...['notifications', 'admin-management', 'alerts', 'support'].map(
+            (section) => ({
+              path: '/admin/' + section,
+              lazy: async () => ({
+                Component: (await import('@/features/admin/workspace'))
+                  .WorkspacePage,
+              }),
+            }),
+          ),
           {
             path: routes.admin,
             lazy: async () => ({

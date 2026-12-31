@@ -1,3 +1,4 @@
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useCallback, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { Plus } from 'lucide-react';
@@ -30,13 +31,12 @@ function CustomerTags() {
   return (
     <div className="ps-customer-tags">
       {tags.map((tag, i) => (
-        <span
+        <StatusBadge
           key={tag}
-          className="ap-badge ps-badge"
-          data-tone={i === 0 ? 'positive' : i === 1 ? 'info' : 'neutral'}
+          tone={i === 0 ? 'positive' : i === 1 ? 'info' : 'neutral'}
         >
           {tag}
-        </span>
+        </StatusBadge>
       ))}
     </div>
   );
@@ -67,13 +67,9 @@ function CustomerChatSummary({ row }: { row: StoreRow }) {
         />
         <div className="ps-customer-tags">
           {tags.slice(0, 2).map((tag, i) => (
-            <span
-              className="ap-badge ps-badge"
-              data-tone={i === 0 ? 'positive' : 'info'}
-              key={tag}
-            >
+            <StatusBadge key={tag} tone={i === 0 ? 'positive' : 'info'}>
               {tag}
-            </span>
+            </StatusBadge>
           ))}
         </div>
       </section>
@@ -204,9 +200,7 @@ export function StoreCustomerProfile({ id }: { id: string }) {
                   </article>
                 ))}
                 {!noteRows.length && (
-                  <p className="ps-inline-empty">
-                    No notes supplied for this sample.
-                  </p>
+                  <p className="ps-inline-empty">No notes yet.</p>
                 )}
                 <Button
                   className="ap-button"
@@ -225,29 +219,32 @@ export function StoreCustomerProfile({ id }: { id: string }) {
                   <StoreCustomerPurchases />
                 </>
               ) : (
-                <StoreCard title="Customer summary">
-                  <StoreFacts
-                    rows={[
-                      ['Total orders', row.orders],
-                      [
-                        'Total spend',
-                        row.amountCents === undefined
-                          ? 'Not supplied'
-                          : paymentMoney(row.amountCents),
-                      ],
-                      [
-                        'Last purchase',
-                        row.lastPurchase
-                          ? storeDate(row.lastPurchase)
-                          : 'Not supplied',
-                      ],
-                    ]}
-                  />
-                  <p className="ps-inline-empty">
-                    Detailed analytics, purchase history and conversations were
-                    not supplied for this customer.
-                  </p>
-                </StoreCard>
+                <>
+                  <StoreCard title="Customer Lifetime Value">
+                    <StoreFacts
+                      rows={[
+                        ['Total orders', row.orders],
+                        [
+                          'Total spend',
+                          row.amountCents === undefined
+                            ? 'Not available'
+                            : paymentMoney(row.amountCents),
+                        ],
+                        [
+                          'Last purchase',
+                          row.lastPurchase
+                            ? storeDate(row.lastPurchase)
+                            : 'Not available',
+                        ],
+                      ]}
+                    />
+                  </StoreCard>
+                  <StoreCard title="Purchase History">
+                    <p className="ps-inline-empty">
+                      No order details are available for this customer.
+                    </p>
+                  </StoreCard>
+                </>
               )}
             </div>
           </div>
@@ -279,7 +276,7 @@ export function StoreCustomerProfile({ id }: { id: string }) {
             ) : (
               <section className="dashboard-card ap-empty">
                 <h2>Conversation unavailable</h2>
-                <p>No conversation reference was supplied for this customer.</p>
+                <p>There are no messages to show.</p>
               </section>
             )}
           </div>
@@ -288,7 +285,7 @@ export function StoreCustomerProfile({ id }: { id: string }) {
       {noteOpen && (
         <Modal
           title="Add Note"
-          description="This note stays in the current sample workspace only."
+          description="This note is saved for this visit only."
           onClose={closeNote}
           className="ap-refund-modal"
         >

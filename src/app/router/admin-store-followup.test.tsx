@@ -174,8 +174,11 @@ it('offers the approved subscription overview with actual sample filtering, no b
   ).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Create Plan' }));
   expect(
-    await screen.findByRole('dialog', { name: 'Create Plan' }),
-  ).toHaveTextContent('This action is currently unavailable.');
+    await screen.findByRole('heading', { name: 'Create Subscription Plan' }),
+  ).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Create Plan' }));
+  expect(screen.getByText('Plan name is required.')).toBeVisible();
+  expect(screen.getByText('Enter a subscription price.')).toBeVisible();
   expect(fixture.requests.every((r) => r.path.startsWith('/auth/'))).toBe(true);
 });
 it.each(['merchant', 'recovery'] as const)(
@@ -188,3 +191,89 @@ it.each(['merchant', 'recovery'] as const)(
     expect(screen.queryByText('Premium')).not.toBeInTheDocument();
   },
 );
+
+it('opens notifications from the dashboard and keeps reads within the workspace session', async () => {
+  const fixture = setup('/admin');
+  const user = userEvent.setup();
+  await user.click(
+    await screen.findByRole('button', { name: 'Notifications' }),
+  );
+  await user.click(await screen.findByRole('button', { name: 'Unread (5)' }));
+  const search = screen.getByRole('searchbox', {
+    name: 'Search notifications',
+  });
+  await user.type(search, 'GlobalTech');
+  await user.click(
+    screen.getByRole('button', { name: /GlobalTech Inc.*unread/ }),
+  );
+  expect(screen.getByText('No results found.')).toBeVisible();
+  await user.clear(search);
+  expect(screen.getByRole('button', { name: 'Unread (4)' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Mark all as read' }));
+  expect(
+    screen.getByRole('button', { name: 'Mark all as read' }),
+  ).toBeDisabled();
+  await act(() => fixture.router.navigate('/admin/admin-management'));
+  await user.click(await screen.findByRole('link', { name: 'Notifications' }));
+  expect(
+    await screen.findByRole('button', { name: 'Unread (0)' }),
+  ).toBeVisible();
+  expect(fixture.requests.every((r) => r.path.startsWith('/auth/'))).toBe(true);
+});
+
+it('filters admin assignments and protects the active account from deactivation', async () => {
+  const fixture = setup('/admin/admin-management');
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole('button', { name: 'Filters' }));
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: 'Assigned regions' }),
+    'Europe',
+  );
+  await user.click(screen.getByRole('button', { name: 'Apply' }));
+  expect(screen.getByText('Sarah Chen')).toBeVisible();
+  expect(screen.queryByText('James Park')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Filters (1)' }));
+  await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+  await user.click(
+    screen.getByRole('button', { name: 'Actions for Olaf Rivera (You)' }),
+  );
+  await user.click(screen.getByRole('menuitem', { name: 'Deactivate' }));
+  const dialog = screen.getByRole('dialog');
+  expect(
+    within(dialog).getByRole('button', { name: 'Deactivate' }),
+  ).toBeDisabled();
+  expect(fixture.requests.every((r) => r.path.startsWith('/auth/'))).toBe(true);
+});
+
+it('requires confirmation before changing a merchant plan and keeps inactive plans unassignable', async () => {
+  const fixture = setup('/admin/merchants/REF-MERCHANT-0001?tab=subscription');
+  const user = userEvent.setup();
+  expect(await screen.findByRole('radio', { name: /Starter/ })).toBeDisabled();
+  const change = screen.getByRole('button', { name: 'Change Subscription' });
+  expect(change).toBeDisabled();
+  await user.click(screen.getByRole('radio', { name: /Premium/ }));
+  expect(screen.getAllByLabelText('Included')).toHaveLength(30);
+  await user.click(change);
+  await user.click(
+    within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }),
+  );
+  expect(screen.getByRole('radio', { name: /Pro.*Current/ })).toBeDisabled();
+  await user.click(change);
+  await user.click(screen.getByRole('button', { name: 'Confirm Change' }));
+  expect(
+    screen.getByRole('radio', { name: /Premium.*Current/ }),
+  ).toBeDisabled();
+  expect(fixture.requests.every((r) => r.path.startsWith('/auth/'))).toBe(true);
+});
+
+it.each([
+  '/admin/notifications',
+  '/admin/admin-management',
+  '/admin/alerts',
+  '/admin/support',
+])('keeps %s inside the protected workspace', async (path) => {
+  setup(path, 'merchant');
+  expect(
+    await screen.findByRole('heading', { name: 'Workspace access required' }),
+  ).toBeVisible();
+});

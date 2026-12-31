@@ -750,7 +750,7 @@
 .dashboard-profile-text small {
   display: block;
   color: var(--dashboard-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
 }
 .dashboard-profile-menu {
@@ -1702,7 +1702,7 @@
 .dashboard-reference
   .dashboard-quick-actions--bento
   .dashboard-quick-action
-  > svg:first-child {
+  > :is(svg, img):first-child {
   box-sizing: content-box;
   padding: 12px;
   border-radius: 50%;
@@ -1984,4 +1984,89 @@
 }
 .dashboard-reference .dashboard-risk-footer {
   padding-top: 0;
+}
+
+.dashboard-profile-avatar img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.dashboard-profile-text strong {
+  font:
+    500 14px/20px Geist,
+    sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dashboard-sidebar[data-collapsed='true'] .dashboard-profile summary > img {
+  display: none;
+}
+.dashboard-nav-item > img {
+  flex: none;
+}
+
+/* Keep the keyboard and mobile picker behavior of the merchant list control. */
+.admin-dashboard footer select[aria-label*='page' i] {
+  font:
+    500 14px/20px 'Geist Mono',
+    monospace;
+  height: 32px;
+  min-width: 64px;
+  color: #111;
+  padding: 0 8px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+
+  appearance: none;
+  padding-right: 26px;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23999' stroke-width='1' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E")
+    right 6px center/20px no-repeat;
+}
+.admin-dashboard footer nav[aria-label*='pagination' i] button,
+.admin-dashboard .ws-pager nav button {
+  font-family: 'Geist Mono', monospace;
+  font-weight: 500;
+}
+
+.dashboard-kpi-grid:not(.dashboard-kpi-grid--bento) .dashboard-kpi > p {
+  margin-top: 11px;
+}
+@media (min-width: 1280px) {
+  .dashboard-reference
+    .dashboard-kpi-grid:not(.dashboard-kpi-grid--bento)
+    .dashboard-kpi {
+    padding-bottom: 19px;
+  }
+  .dashboard-reference .dashboard-payment:not(.dashboard-payment--bento) {
+    padding-inline: 19px;
+  }
+  .dashboard-reference .dashboard-settlements {
+    table-layout: fixed;
+  }
+  .dashboard-reference .dashboard-settlements th:last-child {
+    width: 133px;
+  }
+  .dashboard-reference .dashboard-bento-middle {
+    margin-bottom: -6px;
+  }
+  .dashboard-reference .dashboard-risk--bento {
+    padding: 19px;
+  }
+}
+
+.ws-preview {
+  font:
+    400 14px/20px Geist,
+    sans-serif;
+  gap: 16px;
+}
+.ws-preview .ws-select {
+  width: auto;
+  max-width: 100%;
+}
+.ws-preview .ws-link {
+  margin-right: auto;
 }

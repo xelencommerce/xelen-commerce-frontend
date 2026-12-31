@@ -1,12 +1,6 @@
+import refund from '@/assets/icons/workspace/refund.svg';
 import { Link } from 'react-router';
-import {
-  ArrowLeft,
-  Bell,
-  FileSpreadsheet,
-  FileText,
-  Menu,
-  Undo2,
-} from 'lucide-react';
+import { ArrowLeft, Bell, FileSpreadsheet, FileText, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { PaymentRecord } from '../../types/payments';
 export function PaymentDetailHeader({
@@ -62,7 +56,7 @@ export function PaymentDetailHeader({
               variant="secondary"
               onClick={onRefund}
             >
-              <Undo2 size={20} />
+              <img width={20} height={20} alt="" src={refund} />
               Request Refund
             </Button>
           )}

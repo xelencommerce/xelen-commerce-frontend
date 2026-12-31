@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { useLocation, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { SessionControls, useAuth } from '@/features/auth';
 import { DashboardSidebar } from './dashboard/DashboardSidebar';
 import { DashboardDialog } from './dashboard/DashboardDialog';
@@ -22,6 +22,7 @@ export function AdminShell({
 }) {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dialog, setDialog] = useState<{ title: string; text: string } | null>(
@@ -33,13 +34,20 @@ export function AdminShell({
     (title: string, text: string) => setDialog({ title, text }),
     [],
   );
-  const onUnavailable = useCallback((title: string) => {
-    setMobileOpen(false);
-    setDialog({
-      title,
-      text: 'This action is currently unavailable.',
-    });
-  }, []);
+  const onUnavailable = useCallback(
+    (title: string) => {
+      setMobileOpen(false);
+      if (title === 'Notifications') {
+        void navigate('/admin/notifications');
+        return;
+      }
+      setDialog({
+        title,
+        text: 'This action is currently unavailable.',
+      });
+    },
+    [navigate],
+  );
   const collapsed = params.get('sidebar') === 'collapsed';
   useEffect(() => {
     const media = window.matchMedia?.('(min-width: 1024px)');
@@ -71,7 +79,8 @@ export function AdminShell({
         paymentsTo="/admin/payments"
         productsTo="/admin/products-store"
         subscriptionsTo="/admin/subscriptions"
-        profileName={user!.email}
+        profileName={user!.fullName || user!.email}
+        profilePhoto={user!.avatarUrl}
         profileActions={<SessionControls />}
         onProfile={() =>
           onDetails('Your account', `${user!.email} · Super Admin`)

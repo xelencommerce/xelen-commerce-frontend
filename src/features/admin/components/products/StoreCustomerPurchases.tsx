@@ -36,7 +36,7 @@ export function StoreCustomerPurchases() {
             mono: true,
             render: (r) =>
               r.id !== 'ORD-2838' ? (
-                <span title="Detailed reference not supplied">{r.id}</span>
+                <span title="Order details unavailable">{r.id}</span>
               ) : (
                 <Link
                   className="ps-text-button"
@@ -72,8 +72,7 @@ export function StoreCustomerPurchases() {
         onSize={setSize}
       />
       <p className="ps-inline-empty">
-        Five supplied orders shown; the reference summary reports 12. Additional
-        order details are unavailable.
+        Showing the five orders with available details.
       </p>
     </StoreCard>
   );

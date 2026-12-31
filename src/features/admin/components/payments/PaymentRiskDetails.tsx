@@ -48,9 +48,7 @@ export function PaymentRiskDetails({
           <ItemisedTransactions risk />
         ) : (
           <DetailCard title="Related transactions">
-            <p>
-              No linked transaction references were supplied for this sample.
-            </p>
+            <p>No linked transactions are available.</p>
           </DetailCard>
         )}
         {dismissal && (

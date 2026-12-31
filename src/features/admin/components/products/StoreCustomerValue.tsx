@@ -1,3 +1,4 @@
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { TrendingUp } from 'lucide-react';
 import { StoreCard } from './StorePrimitives';
 export function StoreCustomerValue() {
@@ -11,9 +12,7 @@ export function StoreCustomerValue() {
       </div>
       <p>
         vs $1,512.40 last quarter{' '}
-        <span className="ap-badge ps-badge" data-tone="positive">
-          +22.1%
-        </span>
+        <StatusBadge tone="positive">+22.1%</StatusBadge>
       </p>
       <div className="ps-order-summary">
         {[
@@ -31,7 +30,7 @@ export function StoreCustomerValue() {
         <svg
           viewBox="0 0 710 250"
           role="img"
-          aria-label="Figma sample lifetime value trend from January 2026 to July 2027; fixed illustration, not live analytics"
+          aria-label="Lifetime value preview from January 2026 to July 2027"
         >
           <defs>
             <linearGradient

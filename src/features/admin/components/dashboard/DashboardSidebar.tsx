@@ -1,26 +1,21 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
-import {
-  ChevronDown,
-  PanelLeft,
-  CreditCard,
-  LayoutDashboard,
-  LogIn,
-  Package,
-  Settings,
-  Store,
-  Wallet,
-  X,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-
-const navigation: { label: string; icon: LucideIcon }[] = [
-  { label: 'Dashboard', icon: LayoutDashboard },
-  { label: 'Merchant Management', icon: Store },
-  { label: 'Payments & Finances', icon: Wallet },
-  { label: 'Products & Store', icon: Package },
-  { label: 'Subscription Management', icon: CreditCard },
+import { LogIn, X, UsersRound } from 'lucide-react';
+import collapse from '@/assets/icons/workspace/collapse.svg';
+import chevrons from '@/assets/icons/workspace/profile-chevron.svg';
+import settings from '@/assets/icons/workspace/settings.svg';
+import dashboard from '@/assets/icons/workspace/dashboard.svg';
+import merchants from '@/assets/icons/workspace/merchants.svg';
+import payments from '@/assets/icons/workspace/payments.svg';
+import products from '@/assets/icons/workspace/products.svg';
+import subscriptions from '@/assets/icons/workspace/subscriptions.svg';
+const navigation = [
+  { label: 'Dashboard', icon: dashboard },
+  { label: 'Merchant Management', icon: merchants },
+  { label: 'Payments & Finances', icon: payments },
+  { label: 'Products & Store', icon: products },
+  { label: 'Subscription Management', icon: subscriptions },
 ];
 
 export function DashboardSidebar({
@@ -30,6 +25,7 @@ export function DashboardSidebar({
   onClose,
   onUnavailable,
   profileName,
+  profilePhoto,
   profileActions,
   homeTo = '/__preview/super-admin/master-dashboard',
   merchantsTo,
@@ -44,6 +40,7 @@ export function DashboardSidebar({
   onClose: () => void;
   onUnavailable: (title: string) => void;
   profileName?: string;
+  profilePhoto?: string | null | undefined;
   profileActions?: ReactNode;
   homeTo?: string;
   merchantsTo?: string;
@@ -146,7 +143,7 @@ export function DashboardSidebar({
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             onClick={onCollapse}
           >
-            <PanelLeft size={20} strokeWidth={1.5} />
+            <img src={collapse} alt="" />
           </button>
           <button
             type="button"
@@ -183,7 +180,7 @@ export function DashboardSidebar({
                 aria-label={label}
                 onClick={onClose}
               >
-                <Icon size={24} strokeWidth={1.5} />
+                <img src={Icon} alt="" />
                 <span>{label}</span>
               </NavLink>
             ) : (
@@ -197,10 +194,22 @@ export function DashboardSidebar({
                   onUnavailable(label);
                 }}
               >
-                <Icon size={24} strokeWidth={1.5} />
+                <img src={Icon} alt="" />
                 <span>{label}</span>
               </button>
             ),
+          )}
+          {merchantsTo && (
+            <NavLink
+              to="/admin/admin-management"
+              className="dashboard-nav-item"
+              aria-label="Admin Management"
+              title={collapsed ? 'Admin Management' : undefined}
+              onClick={onClose}
+            >
+              <UsersRound size={24} strokeWidth={1.5} />
+              <span>Admin Management</span>
+            </NavLink>
           )}
         </nav>
         <div className="dashboard-sidebar-bottom">
@@ -211,7 +220,7 @@ export function DashboardSidebar({
             title={collapsed ? 'Settings' : undefined}
             onClick={() => onUnavailable('Settings')}
           >
-            <Settings size={20} strokeWidth={1.5} />
+            <img src={settings} alt="" />
             <span>Settings</span>
           </button>
           <details ref={profile} className="dashboard-profile">
@@ -223,7 +232,11 @@ export function DashboardSidebar({
               }
             >
               <span className="dashboard-profile-avatar">
-                {(profileName ?? 'Olaf').slice(0, 1).toUpperCase()}
+                {profilePhoto ? (
+                  <img src={profilePhoto} referrerPolicy="no-referrer" alt="" />
+                ) : (
+                  (profileName ?? 'Olaf').slice(0, 1).toUpperCase()
+                )}
               </span>
               <span className="dashboard-profile-text">
                 <strong title={profileName}>{profileName ?? 'Olaf'}</strong>
@@ -231,7 +244,7 @@ export function DashboardSidebar({
                   {profileName ? 'Super Admin' : 'Demo administrator'}
                 </small>
               </span>
-              <ChevronDown size={16} />
+              <img src={chevrons} alt="" />
             </summary>
             <div className="dashboard-profile-menu">
               <p>{profileName ? 'Signed-in account' : 'Development profile'}</p>

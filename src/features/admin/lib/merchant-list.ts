@@ -32,7 +32,7 @@ export function readMerchantFilters(
   const risk = params.get('risk');
   return {
     statuses: values('status', merchantStatuses),
-    plans: values('plan', merchantPlans),
+    plans: values('plan', [...merchantPlans, 'Premium'] as const),
     channels:
       raw === null
         ? null

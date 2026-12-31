@@ -73,7 +73,7 @@ export function ReportTable({
         label={config.title + ' table'}
         className="ap-report-data-table"
       />
-      {!rows.length && <p>No sample records match this merchant.</p>}
+      {!rows.length && <p>No records match this merchant.</p>}
       {!print && (
         <PaymentPagination
           total={rows.length}

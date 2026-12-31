@@ -119,9 +119,7 @@ export function StoreHistory({
         label={title + ' table'}
         className="ps-history-table"
       />
-      {!data.length && (
-        <p>No reference history was supplied for this sample.</p>
-      )}
+      {!data.length && <p>There is no activity to show yet.</p>}
       <PaymentPagination
         label={title}
         total={data.length}

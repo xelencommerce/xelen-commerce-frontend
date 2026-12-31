@@ -121,10 +121,7 @@ export function usePaymentOperations(tab: OperationalPaymentTab) {
               : ''),
           { state: { paymentsReturnTo: location.pathname + location.search } },
         );
-      else
-        onUnavailable(
-          'Original transaction — no linked transaction identifier supplied for this sample',
-        );
+      else onUnavailable('Original transaction unavailable');
     } else if (
       (action === 'retry' || action === 'cancel') &&
       row.kind === 'failed'
@@ -146,10 +143,7 @@ export function usePaymentOperations(tab: OperationalPaymentTab) {
       setNotice(
         'Use your browser’s print dialog to save this labelled sample as PDF.',
       );
-    } else
-      onUnavailable(
-        'Chargeback actions — additional designs and integration are not supplied',
-      );
+    } else onUnavailable('Chargeback actions unavailable');
   }
   function applyThreshold(value: ThresholdConfiguration) {
     if (value.all) {

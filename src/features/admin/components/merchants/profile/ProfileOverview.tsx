@@ -1,3 +1,6 @@
+import { CountryRow } from './CountryRow';
+import { usePlans } from '../../../hooks/use-plans';
+import { planPrice } from '../../../lib/plans';
 import { useCallback, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
@@ -60,14 +63,21 @@ export function ProfileSummary({
             ['Trading name', profile.tradingName],
             ['Business type', profile.businessType],
             ['Industry', profile.industry],
-            ['Registered address', profile.address],
-            ['Tax ID', profile.taxId],
           ].map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
               <dd>{value}</dd>
             </div>
           ))}
+          <CountryRow />
+          <div>
+            <dt>Registered address</dt>
+            <dd>{profile.address}</dd>
+          </div>
+          <div>
+            <dt>Tax ID</dt>
+            <dd>{profile.taxId}</dd>
+          </div>
           <div>
             <dt>Primary contact</dt>
             <dd>
@@ -212,7 +222,7 @@ export function ProfilePeople({
                 <small>
                   {document.uploadedAt
                     ? `Uploaded ${document.uploadedAt}`
-                    : 'Upload date not supplied'}
+                    : 'Upload date unavailable'}
                 </small>
               </div>
               <ProfileBadge
@@ -257,7 +267,7 @@ export function ProfilePeople({
         >
           <table className="amp-table">
             <colgroup>
-              {[28.33, 32.12, 13.64, 18.33, 7.58].map((width) => (
+              {[32.17, 30.4, 12.91, 15.26, 9.26].map((width) => (
                 <col key={width} style={{ width: `${width}%` }} />
               ))}
             </colgroup>
@@ -321,6 +331,8 @@ export function ProfileSubscription({
   onUnavailable: (title: string) => void;
   standalone?: boolean;
 }) {
+  const { plans } = usePlans();
+  const current = plans.find((p) => p.name === plan);
   return (
     <div className={`amp-plan-row ${standalone ? 'amp-plan-standalone' : ''}`}>
       <ProfileCard title="Subscription Plan" className="amp-subscription">
@@ -329,7 +341,11 @@ export function ProfileSubscription({
           <p>
             {plan === 'Enterprise'
               ? profileSubscriptionReference.price
-              : 'Sample plan selection · billing unchanged'}
+              : current
+                ? planPrice(current) +
+                  ' / billed ' +
+                  current.billing.toLowerCase()
+                : 'Custom billing'}
           </p>
           <div>
             <MerchantListButton
@@ -373,7 +389,7 @@ export function ProfileSubscription({
                   <strong>{channel}</strong>
                   <small>
                     {connected
-                      ? `Last activity: ${item.lastActivity ?? 'Not supplied'}`
+                      ? `Last activity: ${item.lastActivity ?? 'Not available'}`
                       : 'Not connected'}
                   </small>
                 </div>

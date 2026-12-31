@@ -13,6 +13,7 @@ import {
 import { MerchantMultiSelect } from './MerchantMultiSelect';
 import { MerchantListButton } from './MerchantListControls';
 import { MERCHANT_REFERENCE_TODAY } from '../../data/merchant-list';
+const filterPlans = [...merchantPlans, 'Premium'] as const;
 export function MerchantListFilters({
   anchor,
   value,
@@ -27,9 +28,7 @@ export function MerchantListFilters({
   const [statuses, setStatuses] = useState<string[]>(
     value.statuses ?? [...merchantStatuses],
   );
-  const [plans, setPlans] = useState<string[]>(
-    value.plans ?? [...merchantPlans],
-  );
+  const [plans, setPlans] = useState<string[]>(value.plans ?? [...filterPlans]);
   const [channels, setChannels] = useState<string[]>(
     value.channels?.map(String) ?? ['1', '2', '3', '4'],
   );
@@ -82,7 +81,7 @@ export function MerchantListFilters({
             <span>Subscription Plan</span>
             <MerchantMultiSelect
               label="Subscription Plan"
-              values={merchantPlans.map((value) => ({ value, label: value }))}
+              values={filterPlans.map((value) => ({ value, label: value }))}
               selected={plans}
               onChange={setPlans}
               allLabel="All Plans"

@@ -59,7 +59,7 @@ export function ProductDetails({
           tone: 'negative' as const,
           description: known
             ? 'At $89.00 unit price'
-            : 'Unit valuation not supplied',
+            : 'Unit value unavailable',
         },
       ]
     : productDetailKpis;
@@ -78,7 +78,7 @@ export function ProductDetails({
       : values.map((item) => ({
           title: item.title,
           value: inventory && !unavailable ? item.value : '—',
-          description: 'Reference comparison not supplied',
+          description: 'No comparison available',
         }));
   return (
     <>
@@ -134,8 +134,7 @@ export function ProductDetails({
               </div>
               {unavailable ? (
                 <p className="ps-inline-empty">
-                  No stock reference was supplied for {variant}. Select Black to
-                  review and adjust the supplied sample.
+                  No stock information is available for {variant}.
                 </p>
               ) : (
                 <StoreFacts
@@ -194,7 +193,7 @@ export function ProductDetails({
                 <p>
                   {known
                     ? productDescription
-                    : 'No additional product description supplied for this sample.'}
+                    : 'No product description available.'}
                 </p>
               </div>
             </>

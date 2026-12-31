@@ -77,7 +77,7 @@ export function StoreReturnDetails({ id }: { id: string }) {
               <div className="ps-order-summary">
                 {[
                   ['Refund amount', known ? '$89.99' : '—'],
-                  ['Items', known ? '1 item' : 'Not supplied'],
+                  ['Items', known ? '1 item' : 'Not available'],
                   ['Status', row.status],
                 ].map(([label, value]) => (
                   <div key={label}>
@@ -89,7 +89,7 @@ export function StoreReturnDetails({ id }: { id: string }) {
               <StoreFacts
                 rows={[
                   ['Return ID', row.id],
-                  ['Order ID', row.orderId ?? 'Not supplied'],
+                  ['Order ID', row.orderId ?? 'Not available'],
                   [
                     'Request date',
                     storeDate(row.date) + (known ? ' · 10:23 AM' : ''),
@@ -124,13 +124,13 @@ export function StoreReturnDetails({ id }: { id: string }) {
                 </>
               ) : (
                 <p className="ps-inline-empty">
-                  No detailed merchant response supplied for this sample.
+                  No merchant response is available.
                 </p>
               )}
               {returnDecisions[id] && (
                 <p className="ps-inline-empty">
-                  Local review: {returnDecisions[id]}. The supplied merchant
-                  response above remains the reference snapshot.
+                  Local review: {returnDecisions[id]}. The merchant’s response
+                  is unchanged.
                 </p>
               )}
             </StoreCard>
@@ -213,7 +213,7 @@ export function StoreReturnDetails({ id }: { id: string }) {
                   </div>
                 </>
               ) : (
-                <p>Condition photos and inspection notes were not supplied.</p>
+                <p>No inspection notes or photos are available.</p>
               )}
             </StoreCard>
             <StoreCard title="Customer">
@@ -222,7 +222,7 @@ export function StoreReturnDetails({ id }: { id: string }) {
                 <div>
                   <strong>{row.customer}</strong>
                   <p>
-                    {known ? 'sarah.johnson@email.com' : 'Email not supplied'}
+                    {known ? 'sarah.johnson@email.com' : 'Email unavailable'}
                   </p>
                 </div>
               </div>
@@ -250,7 +250,7 @@ export function StoreReturnDetails({ id }: { id: string }) {
                   ))}
                 </ol>
               ) : (
-                <p>No detailed timeline supplied.</p>
+                <p>No return events are available.</p>
               )}
             </StoreCard>
           </aside>
@@ -290,7 +290,7 @@ export function StoreReturnDetails({ id }: { id: string }) {
       {photo !== null && (
         <Modal
           title={`Condition photo ${photo + 1}`}
-          description="Figma reference image; no customer upload is connected."
+          description="Return photo preview"
           onClose={closePhoto}
           className="ap-refund-modal"
         >

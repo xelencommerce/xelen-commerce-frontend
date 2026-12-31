@@ -1,4 +1,4 @@
-import { ArrowUp } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
 import { DashboardCard, StatusBadge } from './DashboardPrimitives';
 import { GmvLineChart } from './DashboardCharts';
 import { KpiCards } from './KpiCards';
@@ -10,11 +10,18 @@ import type { DashboardSnapshot } from '../../types/dashboard';
 export function MasterDashboardContent({
   snapshot,
   bento,
+  gmv = {
+    title: 'Platform GMV',
+    value: '$1.24M',
+    previous: '$1.12M',
+    change: '+5.1%',
+  },
   onAction,
   onView,
 }: {
   snapshot: DashboardSnapshot;
   bento: boolean;
+  gmv?: { title: string; value: string; previous: string; change: string };
   onAction: (title: string) => void;
   onView: (title: string, text: string) => void;
 }) {
@@ -22,16 +29,16 @@ export function MasterDashboardContent({
     <>
       <div className="dashboard-bento-top">
         <DashboardCard className="dashboard-gmv-card">
-          <h2>Platform GMV</h2>
+          <h2>{gmv.title}</h2>
           <div className="dashboard-gmv-value">
-            <strong>$1.24M</strong>
+            <strong>{gmv.value}</strong>
             <span className="dashboard-trend">
-              <ArrowUp size={20} />
+              <TrendingUp size={20} strokeWidth={1.5} />
             </span>
           </div>
           <p className="dashboard-gmv-comparison">
-            vs $1.12M last period{' '}
-            <StatusBadge tone="positive">+5.1%</StatusBadge>
+            vs {gmv.previous} last period{' '}
+            <StatusBadge tone="positive">{gmv.change}</StatusBadge>
           </p>
           <GmvLineChart points={snapshot.gmvTrend} reference />
         </DashboardCard>

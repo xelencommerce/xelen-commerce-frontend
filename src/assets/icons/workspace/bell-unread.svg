@@ -1,0 +1,33 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon Button" filter="url(#filter0_ddd_0_612)">
+<path d="M4 14C4 7.37258 9.37258 2 16 2H40C46.6274 2 52 7.37258 52 14V38C52 44.6274 46.6274 50 40 50H16C9.37258 50 4 44.6274 4 38V14Z" fill="#F1F1F1" shape-rendering="crispEdges"/>
+<g id="Icon">
+<path id="Shape" d="M28 15.9962C32.0499 15.9962 35.3567 19.191 35.4958 23.2453L35.5 23.4962V27.5932L36.88 30.7492C36.9491 30.9071 36.9847 31.0776 36.9847 31.25C36.9847 31.9404 36.4251 32.5 35.7347 32.5L31 32.5015C31 34.1583 29.6569 35.5015 28 35.5015C26.4023 35.5015 25.0963 34.2526 25.0051 32.6778L24.9995 32.4992L20.2749 32.5C20.1035 32.5 19.934 32.4648 19.7769 32.3965C19.1437 32.1215 18.8533 31.3852 19.1284 30.752L20.5 27.5941V23.4961C20.5006 19.3413 23.8521 15.9962 28 15.9962ZM29.4995 32.4992L26.5 32.5015C26.5 33.3299 27.1716 34.0015 28 34.0015C28.7797 34.0015 29.4204 33.4066 29.4931 32.646L29.4995 32.4992ZM28 17.4962C24.6798 17.4962 22.0005 20.1705 22 23.4962V27.9059L20.656 31H35.3525L34 27.9068L34.0001 23.5091L33.9964 23.2839C33.8853 20.0504 31.2416 17.4962 28 17.4962Z" fill="#111111"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_ddd_0_612" x="0" y="0" width="56" height="56" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="1" operator="dilate" in="SourceAlpha" result="effect1_dropShadow_0_612"/>
+<feOffset/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_612"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="1" operator="erode" in="SourceAlpha" result="effect2_dropShadow_0_612"/>
+<feOffset dy="1"/>
+<feGaussianBlur stdDeviation="1"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_612" result="effect2_dropShadow_0_612"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0"/>
+<feBlend mode="normal" in2="effect2_dropShadow_0_612" result="effect3_dropShadow_0_612"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect3_dropShadow_0_612" result="shape"/>
+</filter>
+</defs>
+</svg>

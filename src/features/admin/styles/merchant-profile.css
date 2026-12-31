@@ -1649,4 +1649,21 @@
 .amp-users .amp-table th:last-child,
 .amp-users .amp-table td:last-child {
   text-align: right;
+  padding-right: 1px;
+}
+
+.amp-extra {
+  margin-top: 16px;
+  padding: 16px;
+  background: white;
+  border-radius: 16px;
+}
+.amp-extra summary {
+  cursor: pointer;
+  font:
+    500 14px/20px Geist,
+    sans-serif;
+}
+.amp-business-details dd .amp-text-button {
+  margin-left: 10px;
 }

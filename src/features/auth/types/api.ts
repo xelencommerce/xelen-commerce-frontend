@@ -61,6 +61,11 @@ export const authenticatedSchema = z.object({
   recoveryCodes: z.array(z.string()).optional(),
 });
 export const userSchema = z.object({
+  fullName: z.string().trim().nullish().catch(null),
+  avatarUrl: z
+    .url({ protocol: /^https$/ })
+    .nullish()
+    .catch(null),
   id: z.string(),
   email: z.string(),
   roles: z.array(z.string()),

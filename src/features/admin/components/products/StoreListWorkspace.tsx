@@ -153,8 +153,7 @@ export function StoreListWorkspace({ section }: { section: StoreSection }) {
             onShare={(link) =>
               onDetails(
                 'Sample share link',
-                link +
-                  ' is a design reference. No live public storefront is connected yet.',
+                link + ' is a preview link. The storefront is not public.',
               )
             }
           />

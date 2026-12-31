@@ -128,7 +128,7 @@ function LedgerSettlementWorkspace() {
       setNotice(
         'Use your browser’s print dialog to save this labelled sample as PDF.',
       );
-    } else onUnavailable('Receipt file not supplied in the design');
+    } else onUnavailable('Receipt unavailable');
   }
   const noun = tab === 'ledger' ? 'transactions' : 'settlements';
   return (
@@ -194,9 +194,7 @@ function LedgerSettlementWorkspace() {
                 <h2>
                   {transactionId ? 'Transaction' : 'Settlement'} not found
                 </h2>
-                <p>
-                  This identifier is not part of the supplied sample records.
-                </p>
+                <p>We couldn’t find this merchant.</p>
                 <Link to={returnTo}>
                   Return to {transactionId ? 'ledger' : 'settlements'}
                 </Link>
