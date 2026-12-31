@@ -1,3 +1,5 @@
+import type { CountryCode } from 'libphonenumber-js';
+
 export type MerchantInvitationDraft = {
   businessName: string;
   industry: string;
@@ -5,7 +7,7 @@ export type MerchantInvitationDraft = {
   fullName: string;
   email: string;
   phone: string;
-  phoneCountry: 'GB' | 'AE' | 'US';
+  phoneCountry: CountryCode;
   plan: string;
 };
 

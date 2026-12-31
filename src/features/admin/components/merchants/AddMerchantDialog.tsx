@@ -6,6 +6,7 @@ import stepCheck from '@/assets/icons/add-merchant/step-check.svg';
 import { AddMerchantSelect } from './AddMerchantSelect';
 import {
   invitationCountries,
+  invitationPhoneCountries,
   invitationIndustries,
   invitationPlans,
 } from '../../data/merchant-invitation';
@@ -231,10 +232,7 @@ export function AddMerchantDialog({
                   label="Phone country"
                   disabled={pending}
                   value={draft.phoneCountry}
-                  options={invitationCountries.map((c) => ({
-                    value: c.value,
-                    label: c.short,
-                  }))}
+                  options={invitationPhoneCountries}
                   onChange={(v) =>
                     update(
                       'phoneCountry',

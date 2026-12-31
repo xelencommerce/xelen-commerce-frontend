@@ -188,3 +188,42 @@ it('renders the complete isolated success, email and password previews without a
   expect(screen.getByLabelText('Password', { exact: true })).toHaveValue('');
   expect(requests.every((r) => r.path.startsWith('/auth/'))).toBe(true);
 });
+
+it('searches all business countries and phone countries by name or dialing code', async () => {
+  const { user } = await setup();
+  await user.click(screen.getByRole('button', { name: 'Country' }));
+  await user.type(
+    screen.getByRole('textbox', { name: 'Search country' }),
+    'Pakistan',
+  );
+  await user.click(screen.getByRole('menuitemradio', { name: 'Pakistan' }));
+  expect(screen.getByRole('button', { name: 'Country' })).toHaveTextContent(
+    'Pakistan',
+  );
+  await business(user);
+  await user.click(screen.getByRole('button', { name: 'Phone country' }));
+  await user.type(
+    screen.getByRole('textbox', { name: 'Search phone country' }),
+    '+92',
+  );
+  await user.click(
+    screen.getByRole('menuitemradio', { name: 'Pakistan (+92)' }),
+  );
+  expect(
+    screen.getByRole('button', { name: 'Phone country' }),
+  ).toHaveTextContent('PK');
+  await user.type(
+    screen.getByRole('textbox', { name: 'Full name' }),
+    'Example Owner',
+  );
+  await user.type(
+    screen.getByRole('textbox', { name: 'Email' }),
+    'owner@example.test',
+  );
+  await user.type(
+    screen.getByRole('textbox', { name: 'Phone number' }),
+    '03001234567',
+  );
+  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  expect(await screen.findByRole('radio', { name: /Premium/ })).toBeVisible();
+});

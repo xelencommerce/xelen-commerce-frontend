@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isPossiblePhoneNumber } from 'libphonenumber-js';
+import { isPossiblePhoneNumber, isSupportedCountry } from 'libphonenumber-js';
 import {
   invitationCountries,
   invitationIndustries,
@@ -37,10 +37,15 @@ export const merchantContactSchema = z
       .email('Enter a valid email address.')
       .max(254, 'Use at most 254 characters.'),
     phone: z.string().trim().min(1, 'Enter the phone number.'),
-    phoneCountry: z.enum(['GB', 'AE', 'US']),
+    phoneCountry: z
+      .string()
+      .refine(isSupportedCountry, 'Select a phone country.'),
   })
   .superRefine((v, ctx) => {
-    if (!isPossiblePhoneNumber(v.phone, v.phoneCountry))
+    if (
+      isSupportedCountry(v.phoneCountry) &&
+      !isPossiblePhoneNumber(v.phone, v.phoneCountry)
+    )
       ctx.addIssue({
         code: 'custom',
         path: ['phone'],

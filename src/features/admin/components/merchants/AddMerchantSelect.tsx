@@ -16,7 +16,14 @@ export function AddMerchantSelect({
 }: {
   label: string;
   value: string;
-  options: readonly { value: string; label: string; flag?: string }[];
+  options: readonly {
+    value: string;
+    label: string;
+    flag?: string | undefined;
+    flagEmoji?: string;
+    selectedLabel?: string;
+    searchText?: string;
+  }[];
   onChange: (value: string) => void;
   placeholder?: string;
   help?: string;
@@ -32,7 +39,9 @@ export function AddMerchantSelect({
   const close = useCallback(() => setOpen(false), []);
   const selected = options.find((o) => o.value === value);
   const filtered = options.filter((o) =>
-    o.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+    `${o.label} ${o.value} ${o.searchText ?? ''}`
+      .toLocaleLowerCase()
+      .includes(query.trim().toLocaleLowerCase()),
   );
   useEffect(() => {
     if (open) {
@@ -71,7 +80,7 @@ export function AddMerchantSelect({
           }
         }}
       >
-        <span>{selected?.label ?? placeholder}</span>
+        <span>{selected?.selectedLabel ?? selected?.label ?? placeholder}</span>
         <img src={compact ? phoneChevron : chevron} alt="" />
       </button>
       {help && (
@@ -127,7 +136,13 @@ export function AddMerchantSelect({
                   close();
                 }}
               >
-                {option.flag && <img src={option.flag} alt="" />}
+                {option.flag ? (
+                  <img src={option.flag} alt="" />
+                ) : option.flagEmoji ? (
+                  <span className="am-country-flag" aria-hidden="true">
+                    {option.flagEmoji}
+                  </span>
+                ) : null}
                 <span>{option.label}</span>
               </button>
             ))}
