@@ -56,3 +56,27 @@ it('exports labelled samples with escaped spreadsheet cells', () => {
   expect(csv).toContain('"\'=HYPERLINK(""bad"")"');
   expect(csv).toContain('"2027-10-24"');
 });
+
+it('keeps unrated new merchants last in both risk sort directions and exports an empty risk', () => {
+  const rated = referenceMerchants[0]!;
+  const pending = { ...rated, id: 'pending', risk: null, riskLevel: null };
+  for (const direction of ['asc', 'desc'] as const) {
+    expect(
+      filterMerchantList(
+        [pending, rated],
+        readMerchantFilters(new URLSearchParams()),
+        '',
+        { key: 'risk', direction },
+      ).map((row) => row.id),
+    ).toEqual([rated.id, 'pending']);
+  }
+  expect(merchantCsv([pending])).not.toContain('NaN');
+  expect(
+    filterMerchantList(
+      [pending],
+      readMerchantFilters(new URLSearchParams('risk=10')),
+      '',
+      null,
+    ),
+  ).toEqual([]);
+});

@@ -10,6 +10,7 @@ export function Modal({
   onClose,
   className = '',
   initialFocus = 'first-control',
+  closeIcon,
 }: {
   title: string;
   description?: string;
@@ -17,6 +18,7 @@ export function Modal({
   onClose: () => void;
   className?: string;
   initialFocus?: 'first-control' | 'dialog';
+  closeIcon?: ReactNode;
 }) {
   const titleId = useId();
   const descriptionId = useId();
@@ -95,7 +97,7 @@ export function Modal({
             aria-label="Close dialog"
             onClick={onClose}
           >
-            <X size={22} />
+            {closeIcon ?? <X size={22} />}
           </button>
         </header>
         {children}

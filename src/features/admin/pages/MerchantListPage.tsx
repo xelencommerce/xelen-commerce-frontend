@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Download, ListFilter, Plus, Search, X } from 'lucide-react';
 import { useAuth } from '@/features/auth';
 import { Modal } from '@/components/common/Modal';
@@ -12,6 +12,14 @@ import {
 } from '../components/merchants/MerchantListControls';
 import { MerchantListTable } from '../components/merchants/MerchantListTable';
 import { MerchantListFilters } from '../components/merchants/MerchantListFilters';
+import { AddMerchantDialog } from '../components/merchants/AddMerchantDialog';
+import { MerchantInvitationPreview } from '../components/merchants/MerchantInvitationPreview';
+import { invitationPlans } from '../data/merchant-invitation';
+import type {
+  MerchantInvitationDraft,
+  MerchantInvitationGateway,
+} from '../types/merchant-invitation';
+import successIcon from '@/assets/icons/add-merchant/success.svg';
 import {
   referenceMerchants,
   MERCHANT_REFERENCE_TODAY,
@@ -26,10 +34,30 @@ import { displayDate, presetRange, validRange } from '../lib/dashboard-dates';
 import type { DatePreset } from '../types/dashboard';
 import type { MerchantListItem, MerchantSort } from '../types/merchant-list';
 import '../styles/merchant-list.css';
+import '../styles/add-merchant.css';
+
+const previewInvitationGateway: MerchantInvitationGateway = {
+  checkEmail: (email, signal) => {
+    signal.throwIfAborted();
+    return Promise.resolve(email === 'sarah@apexretail.com');
+  },
+  send: (_draft, signal) => {
+    signal.throwIfAborted();
+    return Promise.resolve({ id: `PREVIEW-MERCHANT-${crypto.randomUUID()}` });
+  },
+};
 
 function MerchantListWorkspace() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const designPreview =
+    import.meta.env.DEV && params.get('preview') === 'add-merchant';
+  const invitationScreen = import.meta.env.DEV ? params.get('preview') : null;
+  const [adding, setAdding] = useState(false);
+  const closeAddMerchant = useCallback(() => setAdding(false), []);
+  const [invited, setInvited] = useState<MerchantInvitationDraft | null>(null);
+  const [created, setCreated] = useState<MerchantListItem[]>([]);
+  const merchants = [...created, ...referenceMerchants];
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [flags, setFlags] = useState<Set<string>>(() => new Set());
   const [flagTargets, setFlagTargets] = useState<MerchantListItem[] | null>(
@@ -38,8 +66,11 @@ function MerchantListWorkspace() {
   const [notice, setNotice] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
-  const closeFilters = useCallback(() => setFiltersOpen(false), []);
-  const closeFlag = useCallback(() => setFlagTargets(null), []);
+  const closeFilters = useCallback(
+    () => setFiltersOpen(false),
+    [setFiltersOpen],
+  );
+  const closeFlag = useCallback(() => setFlagTargets(null), [setFlagTargets]);
   const query = params.get('q') ?? '';
   const filters = readMerchantFilters(params);
   const sortKey = params.get('sort');
@@ -50,7 +81,7 @@ function MerchantListWorkspace() {
           direction: params.get('direction') === 'desc' ? 'desc' : 'asc',
         }
       : null;
-  const filtered = filterMerchantList(referenceMerchants, filters, query, sort);
+  const filtered = filterMerchantList(merchants, filters, query, sort);
   const size = [10, 25, 50].includes(Number(params.get('size')))
     ? Number(params.get('size'))
     : 10;
@@ -114,9 +145,7 @@ function MerchantListWorkspace() {
       `${rows.length.toLocaleString('en-US')} sample merchant records exported as CSV. No live account data was accessed.`,
     );
   }
-  const selectedRows = referenceMerchants.filter((item) =>
-    selected.has(item.id),
-  );
+  const selectedRows = merchants.filter((item) => selected.has(item.id));
   const chip = (
     key: string,
     label: string,
@@ -154,9 +183,22 @@ function MerchantListWorkspace() {
         )
       : null,
   ].filter(Boolean);
+  if (
+    invitationScreen === 'invitation-email' ||
+    invitationScreen === 'invitation-password'
+  )
+    return (
+      <MerchantInvitationPreview
+        initialView={
+          invitationScreen === 'invitation-email' ? 'email' : 'password'
+        }
+        {...(invited ? { draft: invited } : {})}
+        onBack={() => change({ preview: 'add-merchant' })}
+      />
+    );
   return (
     <AdminShell className="admin-merchant-list">
-      {({ mobileOpen, onMenu, onUnavailable, onDetails }) => (
+      {({ mobileOpen, onMenu, onUnavailable }) => (
         <>
           <DashboardHeader
             title="Merchant Management"
@@ -175,6 +217,19 @@ function MerchantListWorkspace() {
               })
             }
           />
+          {designPreview && (
+            <div className="am-preview-note" role="note">
+              Design preview — no accounts are created or emails sent.
+              <Link to="?preview=invitation-email">Invitation email</Link>
+              <Link to="?preview=invitation-password">Password screen</Link>
+            </div>
+          )}
+          {invited && (
+            <div className="am-toast" role="status">
+              <img src={successIcon} alt="" />
+              <p>Invitation sent to {invited.email}.</p>
+            </div>
+          )}
           {notice && (
             <p className="aml-notice" role="status">
               {notice}
@@ -193,14 +248,13 @@ function MerchantListWorkspace() {
               <div>
                 <h2>All Merchants</h2>
                 <p>
-                  {filtered.length !== referenceMerchants.length ? (
+                  {filtered.length !== merchants.length ? (
                     <>
                       <strong>{filtered.length.toLocaleString('en-US')}</strong>{' '}
                       of{' '}
                     </>
                   ) : null}
-                  {referenceMerchants.length.toLocaleString('en-US')} total
-                  merchants
+                  {merchants.length.toLocaleString('en-US')} total merchants
                 </p>
               </div>
               <div>
@@ -213,12 +267,10 @@ function MerchantListWorkspace() {
                 </MerchantListButton>
                 <MerchantListButton
                   variant="primary"
-                  onClick={() =>
-                    onDetails(
-                      'Add Merchant',
-                      'Merchant creation is not available yet. No invitation or account has been created.',
-                    )
-                  }
+                  onClick={() => {
+                    setInvited(null);
+                    setAdding(true);
+                  }}
                 >
                   <Plus size={24} />
                   Add Merchant
@@ -334,6 +386,46 @@ function MerchantListWorkspace() {
               onSize={(value) => change({ size: String(value) })}
             />
           </DashboardCard>
+          {adding && (
+            <AddMerchantDialog
+              onClose={closeAddMerchant}
+              {...(designPreview ? { gateway: previewInvitationGateway } : {})}
+              onInvited={(draft, id) => {
+                setInvited(draft);
+                setAdding(false);
+                setCreated((current) => [
+                  {
+                    id,
+                    name: draft.businessName,
+                    businessType:
+                      draft.industry === 'Electronics & Gadgets'
+                        ? 'Electronics'
+                        : draft.industry,
+                    status: 'Pending',
+                    plan: invitationPlans.find((p) => p.id === draft.plan)!
+                      .label,
+                    risk: null,
+                    riskLevel: null,
+                    connectedChannels: 0,
+                    joinedAt: MERCHANT_REFERENCE_TODAY,
+                    isSample: true,
+                  },
+                  ...current,
+                ]);
+                change({
+                  q: null,
+                  status: null,
+                  plan: null,
+                  channels: null,
+                  risk: null,
+                  joinedFrom: null,
+                  joinedTo: null,
+                  sort: null,
+                  direction: null,
+                });
+              }}
+            />
+          )}
           {filtersOpen && (
             <MerchantListFilters
               anchor={anchor}

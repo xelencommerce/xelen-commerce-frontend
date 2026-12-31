@@ -136,14 +136,15 @@ it('supports nested filter keyboard menus, cancellation, applied chips and empty
   );
   expect(screen.getByText('Apex Retail Solutions')).toBeVisible();
 });
-it('keeps creation unavailable and opens the approved Merchant Profile', async () => {
+it('opens the Add Merchant form and preserves the approved Merchant Profile navigation', async () => {
   const fixture = setup();
   await screen.findByText('Apex Retail Solutions');
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: 'Add Merchant' }));
   expect(
     screen.getByRole('dialog', { name: 'Add Merchant' }),
-  ).toHaveTextContent('No invitation or account has been created');
+  ).toHaveTextContent('Business details');
+  expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await user.keyboard('{Escape}');
   await user.click(
     screen.getByRole('button', { name: 'Apex Retail Solutions' }),

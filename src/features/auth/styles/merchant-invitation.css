@@ -1,0 +1,126 @@
+.mi-email {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+  background: linear-gradient(148deg, #dfe7f8, #e0f1e7);
+  color: #111;
+  font-family: Geist, sans-serif;
+}
+.mi-email-card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: min(600px, 100%);
+  padding: 40px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 16px 40px -8px #0000001f,
+    0 2px 4px #0000000a,
+    0 1px 2px -1px #0000000f;
+}
+.mi-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mi-heading h1 {
+  margin: 0;
+  font:
+    500 20px/28px Geist,
+    sans-serif;
+}
+.mi-heading p {
+  margin: 0;
+  color: #6b6b6b;
+  font:
+    400 16px/24px Geist,
+    sans-serif;
+}
+.mi-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  margin: 0;
+  border-radius: 12px;
+  background: #f8f8f8;
+}
+.mi-details > div {
+  display: flex;
+  gap: 16px;
+  font:
+    400 14px/20px Geist,
+    sans-serif;
+}
+.mi-details dt {
+  color: #6b6b6b;
+}
+.mi-details dd {
+  flex: 1;
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.mi-button {
+  background: #111;
+  color: #fff;
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  padding: 0 16px;
+  font:
+    500 16px/24px Geist,
+    sans-serif;
+}
+.mi-button:disabled {
+  opacity: 1;
+  background: #cfcfcf;
+  color: #fff;
+}
+.mi-email-footnote {
+  margin: 0;
+  font:
+    400 12px/16px Geist,
+    sans-serif;
+  color: #6b6b6b;
+}
+.mi-password .mi-heading h1 {
+  font:
+    500 32px/40px Geist,
+    sans-serif;
+}
+.mi-password-form,
+.mi-password-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+.mi-password-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mi-password-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mi-password-group .auth-password-requirements {
+  margin-top: 0;
+}
+.mi-password-group .auth-password-requirements svg {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 600px) {
+  .mi-email-card {
+    padding: 24px;
+  }
+  .mi-details > div {
+    flex-wrap: wrap;
+  }
+}

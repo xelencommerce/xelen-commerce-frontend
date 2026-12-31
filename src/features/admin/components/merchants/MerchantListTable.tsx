@@ -196,8 +196,8 @@ export function MerchantListTable({
               </td>
               <td>{merchant.plan}</td>
               <td className="aml-risk">
-                {merchant.risk.toFixed(1)}{' '}
-                <span data-level={merchant.riskLevel}>
+                {merchant.risk === null ? '—' : merchant.risk.toFixed(1)}{' '}
+                <span data-level={merchant.riskLevel ?? undefined}>
                   {merchant.riskLevel}
                 </span>
               </td>

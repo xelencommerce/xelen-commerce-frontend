@@ -85,18 +85,23 @@ export function filterMerchantList(
       (filters.plans === null || filters.plans.includes(item.plan)) &&
       (filters.channels === null ||
         filters.channels.includes(item.connectedChannels)) &&
-      (filters.maxRisk === null || item.risk <= filters.maxRisk) &&
+      (filters.maxRisk === null ||
+        (item.risk !== null && item.risk <= filters.maxRisk)) &&
       (!filters.start || item.joinedAt >= filters.start) &&
       (!filters.end || item.joinedAt <= filters.end),
   );
   return sort
-    ? rows.sort(
-        (a, b) =>
-          (sort.key === 'risk'
-            ? a.risk - b.risk
-            : a[sort.key].localeCompare(b[sort.key])) *
-          (sort.direction === 'asc' ? 1 : -1),
-      )
+    ? rows.sort((a, b) => {
+        if (sort.key === 'risk') {
+          if (a.risk === null) return b.risk === null ? 0 : 1;
+          if (b.risk === null) return -1;
+          return (a.risk - b.risk) * (sort.direction === 'asc' ? 1 : -1);
+        }
+        return (
+          a[sort.key].localeCompare(b[sort.key]) *
+          (sort.direction === 'asc' ? 1 : -1)
+        );
+      })
     : rows;
 }
 export function merchantCsv(items: readonly MerchantListItem[]): string {
@@ -122,8 +127,8 @@ export function merchantCsv(items: readonly MerchantListItem[]): string {
       item.businessType,
       item.status,
       item.plan,
-      item.risk.toFixed(1),
-      item.riskLevel,
+      item.risk?.toFixed(1) ?? '',
+      item.riskLevel ?? '',
       String(item.connectedChannels),
       item.joinedAt,
     ]),

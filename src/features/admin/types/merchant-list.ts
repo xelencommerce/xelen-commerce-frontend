@@ -6,15 +6,15 @@ export const merchantStatuses = [
 ] as const;
 export const merchantPlans = ['Basic', 'Pro', 'Scale', 'Enterprise'] as const;
 export type MerchantStatus = (typeof merchantStatuses)[number];
-export type MerchantPlan = (typeof merchantPlans)[number];
+export type MerchantPlan = (typeof merchantPlans)[number] | 'Premium';
 export type MerchantListItem = {
   id: string;
   name: string;
   businessType: string;
   status: MerchantStatus;
   plan: MerchantPlan;
-  risk: number;
-  riskLevel: 'Low' | 'Med' | 'High';
+  risk: number | null;
+  riskLevel: 'Low' | 'Med' | 'High' | null;
   connectedChannels: number;
   joinedAt: string;
   isSample: true;

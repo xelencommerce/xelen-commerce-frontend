@@ -1,6 +1,6 @@
 import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Input } from '@/components/ui/Input';
 import type { InputProps } from '@/components/ui/Input';
 
@@ -10,6 +10,8 @@ interface AuthFieldProps extends InputProps {
   invalid?: boolean;
   kind?: 'email' | 'password' | 'text';
   icon?: LucideIcon;
+  leadingIcon?: ReactNode;
+  passwordToggleIcon?: ReactNode;
 }
 
 export function AuthField({
@@ -18,6 +20,8 @@ export function AuthField({
   invalid = false,
   kind = 'email',
   icon,
+  leadingIcon,
+  passwordToggleIcon,
   id,
   ...props
 }: AuthFieldProps) {
@@ -36,14 +40,15 @@ export function AuthField({
     <div className="auth-field">
       <label htmlFor={fieldId}>{label}</label>
       <div className="auth-input-wrap" data-invalid={Boolean(error) || invalid}>
-        {Icon && (
-          <Icon
-            className="auth-input-icon"
-            size={24}
-            strokeWidth={1.5}
-            aria-hidden="true"
-          />
-        )}
+        {leadingIcon ??
+          (Icon && (
+            <Icon
+              className="auth-input-icon"
+              size={24}
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+          ))}
         <Input
           {...props}
           id={fieldId}
@@ -61,7 +66,9 @@ export function AuthField({
             aria-pressed={visible}
             onClick={() => setVisible(!visible)}
           >
-            {visible ? (
+            {!visible && passwordToggleIcon ? (
+              passwordToggleIcon
+            ) : visible ? (
               <EyeOff size={24} strokeWidth={1.5} aria-hidden="true" />
             ) : (
               <Eye size={24} strokeWidth={1.5} aria-hidden="true" />
